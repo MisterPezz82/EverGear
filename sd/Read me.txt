@@ -1,0 +1,36 @@
+EverGear 1.1
+Game Gear games on a Mega Drive or Genesis, for the Mega EverDrive Pro.
+https://github.com/MisterPezz82/EverGear
+
+INSTALL
+1. Back up your SD card, especially MEGA/gamedata.
+2. Merge the MEGA folder into the root of the card. Keep what is already there.
+   You should have MEGA/edapp/egg with app.md, config.txt and mapper.rbf in it.
+   Upgrading? Replace app.md and mapper.rbf together.
+3. Put your own unzipped games in a normal folder outside MEGA.
+4. Drag that folder onto "Rename gg to egg.bat". It searches every subfolder,
+   tells you how many it found and asks before changing anything.
+5. Open a game from the EverDrive menu. Needs OS 4.08 or later
+   and a console running at 60 Hz.
+
+WHY .EGG?
+The EverDrive runs .gg files itself, in Master System mode with the wrong
+colours, before it looks for add-ons like this one. It leaves .egg to us.
+"Rename egg to gg.bat" puts the names back.
+
+CONTROLS
+D-pad moves. B is button 1, C is button 2, Start is Start.
+While a game loads, press B for Turbo. It runs the Game Gear's processor
+faster, which helps games that slow down. Some may misbehave.
+Press C while it loads for more options: Left/Right game size,
+C cartridge type, B Turbo, Start plays.
+
+TROUBLE?
+Garbled graphics in one game: press C while it loads and try another size.
+Solid red: app.md and mapper.rbf don't match. Copy both again.
+Check your saves before trusting a long game.
+
+Unofficial, AI-assisted hobby project by Pezz 82. No games included.
+The video chip comes from SMS_MiSTer and Ben's Papilio Master System, which
+state no licence for it. If it is yours and you object, please open an issue at
+the address above. Credits and licences are in NOTICES.txt.

@@ -1,0 +1,14 @@
+build/
+dist/
+vendor/
+__pycache__/
+*.pyc
+*.gg
+*.egg
+*.sms
+*.sav
+*.srm
+*.zip
+*.rbf
+*.sof
+*.log
