@@ -96,6 +96,8 @@ The game does it by changing one colour over and over while the picture is still
 
 1.3 follows that one colour down the screen. We went through 486 games and 19 do something similar. A few change several colours at once, because of course they do, and those are only partly fixed.
 
+My console verdict on 1.3 was "working great". That's now officially higher than "so far so good".
+
 ## Who did what?
 
 I asked Claude to build most of this, on top of what ChatGPT and Codex had helped me build for EverBoy. That covers the code, FPGA logic, tests, drawings and the first draft of this diary. I tested on the real console, sent the videos, made the decisions and said "no" to a bezel.
