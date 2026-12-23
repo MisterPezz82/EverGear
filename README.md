@@ -42,7 +42,7 @@ Up to 1.1, EverGear told every game it was an overseas Game Gear. Someone in Jap
 
 That's the same game file twice, in simulation. **Auto** follows your Mega Drive. To choose for yourself, press **C** while a game loads, then **A**. Plenty of games never ask.
 
-**1.3 is "working great" on my console.** Setting the region to Japan changed Power Strike II to GG Aleste II there too. The sky fix, and Auto on a Japanese console, have only been tested in simulation so far. If they give you trouble, [1.1 is still here](https://github.com/MisterPezz82/EverGear/releases/tag/v1.1).
+**1.3 is "working great" on my console.** Setting the region to Japan changed Power Strike II to GG Aleste II there, and the title sky fades from black to blue. Auto on a Japanese console has only been tested in simulation so far. If 1.3 gives you trouble, [1.1 is still here](https://github.com/MisterPezz82/EverGear/releases/tag/v1.1).
 
 ## From download to sofa
 
@@ -69,7 +69,7 @@ An extension the firmware doesn't claim gets passed on to us. So: `.egg`. The fi
 | In-game saving | Worked on 0.8 |
 | EverGear 1.0, never released | Sonic ran. Grey lines at the bottom ran too wide and dots flickered at the top left. "Everything else is brilliant" |
 | EverGear 1.1 | Tested on my console before release. "We are good to go" |
-| EverGear 1.3, this one | "Working great". Setting the region to Japan brings up GG Aleste II. No report yet on the sky fix |
+| EverGear 1.3, this one | "Working great". Setting the region to Japan brings up GG Aleste II, and its title sky "looked great" |
 
 That's a short list because it's an honest one. Everything else is simulation: six games run through the FPGA design on a PC, and the size check tried against 1,056 games. That's a size check, not a 1,056-game compatibility list. Check your saves before trusting a long playthrough.
 

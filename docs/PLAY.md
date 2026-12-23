@@ -96,6 +96,6 @@ Use the game's own save feature. There are no save states. Saving worked in cons
 
 Not supported: Master System games in `.gg` clothing, the link cable and EEPROM saves.
 
-Some games change colours partway down the screen. EverGear follows one changing colour at a time, which is new in 1.3 and tested in simulation only. James Pond 3, Man Overboard!, Championship Hockey, NBA Jam and Sonic Blast's title screen change several at once, so parts of the picture can still be the wrong colour. Jurassic Park's change isn't followed at all.
+Some games change colours partway down the screen. EverGear follows one changing colour at a time, which is new in 1.3. It works on my console for the GG Aleste II title. The other games have only been tried in simulation, or not at all. James Pond 3, Man Overboard!, Championship Hockey, NBA Jam and Sonic Blast's title screen change several at once, so parts of the picture can still be the wrong colour. Jurassic Park's change isn't followed at all.
 
 To uninstall, run **Rename egg to gg.bat** on your games and delete `MEGA/edapp/egg`.
