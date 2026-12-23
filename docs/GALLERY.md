@@ -4,11 +4,11 @@
 
 There are two kinds of picture here and they are not the same thing. Every one is labelled.
 
-## EverGear 1.2
+## EverGear 1.3
 
 ### The loading screen
 
-The real 1.2 launcher running in MAME, with a test program instead of a game. Press B while it loads and Turbo comes on.
+The real 1.3 launcher running in MAME, with a test program instead of a game. Press B while it loads and Turbo comes on.
 
 ![The egg rolls along the loading bar and the Turbo button switches on](screens/loading.gif)
 
@@ -24,7 +24,7 @@ The real 1.2 launcher running in MAME, with a test program instead of a game. Pr
 
 ## Game pictures, simulated
 
-Six games were run through the whole FPGA design in Verilator on a PC, and these frames show the colours it sends to the Mega Drive. The GG Aleste II pair comes from 1.2. The rest were made with 1.0, and 1.2 set to Overseas gave the same pictures in every frame compared. A script then placed them in the bezel, added the black borders a television can show, and stretched them to the shape a 4:3 television gives them. They can't prove what a real console does.
+Six games were run through the whole FPGA design in Verilator on a PC, and these frames show the colours it sends to the Mega Drive. The GG Aleste II pair comes from 1.3. The rest were made with 1.0, and later versions set to Overseas gave the same pictures in every frame compared. A script then placed them in the bezel, added the black borders a television can show, and stretched them to the shape a 4:3 television gives them. They can't prove what a real console does.
 
 | Sonic the Hedgehog | Sonic, title screen |
 |---|---|
@@ -39,6 +39,10 @@ One game file, two regions:
 | Japan | Overseas |
 |---|---|
 | ![GG Aleste II title screen](screens/aleste2-japan.png) | ![Power Strike II title screen](screens/aleste2-overseas.png) |
+
+The sky on that title, before and after the 1.3 fix. It's one frame, and the game swaps between two sets of bands every frame:
+
+![Power Strike II in 1.2 with a plain blue background, and in 1.3 with a fade from black to blue](screens/powerstrike2-before-after.png)
 
 The Game Gear can choose from 4,096 colours. The Mega Drive has 512. EverGear picks the closest one for each.
 

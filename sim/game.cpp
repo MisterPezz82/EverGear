@@ -27,13 +27,14 @@ int main(int c,char**v){
  while(n<last){ while(!t.ready)tick(); n=t.frames;
   int pad=0;for(auto&s:sc)if(n>=s.f&&n<s.f+s.l)pad|=s.k; t.pad=pad;
   if(n>=60&&(n%4==0||shots.count(n))){
-   auto o=done; auto ix=di; int cnt=t.overlays,map[360],pal[32],sat[192];
+   auto o=done; auto ix=di; bool bands=t.bands; int back[144]; int cnt=t.overlays,map[360],pal[32],sat[192];
    for(int i=0;i<5760+cnt*16;i++)m[i]=rd(i); for(int i=0;i<360;i++)map[i]=rd(0x1c00+i/20*32+i%20);
    for(int i=0;i<32;i++)pal[i]=rd(0x1f00+i); for(int i=0;i<cnt*4;i++)sat[i]=rd(0x2000+i);
-   std::vector<int> out(23040); for(int i=0;i<23040;i++){int y=i/160,x=i%160,w=map[y/8*20+x/8],d=m[(w&0x7ff)*16+y%8*2+x%8/4]>>(12-4*(x%4))&15;out[i]=pal[d?(w>>13&3)*16+d:0];}
+   for(int y=0;y<144;y++)back[y]=bands?rd(0x1f20+(rd(0x2400+y*2)&15)):pal[0];
+   std::vector<int> out(23040); for(int i=0;i<23040;i++){int y=i/160,x=i%160,w=map[y/8*20+x/8],d=m[(w&0x7ff)*16+y%8*2+x%8/4]>>(12-4*(x%4))&15;out[i]=d?pal[(w>>13&3)*16+d]:back[y];}
    for(int s=0,go=cnt;go;){int wd=(sat[s*4+1]>>10&3)+1,y=(sat[s*4]&1023)-164,x=(sat[s*4+3]&511)-176,g=sat[s*4+2]&0x7ff;for(int z=0;z<wd;z++,x+=8,g++)for(int p=0;p<64;p++){int d=m[g*16+p/4]>>(12-4*(p%4))&15;if(d)out[(y+p/8)*160+x+p%8]=pal[16+d];} s=sat[s*4+1]&127;go=s;}
    int mixed=0,wrong=0,worst=0,mid=0; std::set<int> a,b; for(int k=0;k<360;k++){int h=0;for(int p=0;p<64;p++){int e=ix[(k/20*8+p/8)*160+k%20*8+p%8];h|=e>15?2:e?1:0;}mixed+=h==3;}
-   int moved=0; for(int i=0;i<23040;i++){int e=md(o[i]);a.insert(o[i]);b.insert(out[i]);if(e!=out[i]){wrong++;worst=std::max(worst,gap(e,out[i]));if(ix[i]==16)moved++;if(e!=pal[ix[i]])mid++;}}
+   int moved=0; for(int i=0;i<23040;i++){int e=md(o[i]);a.insert(o[i]);b.insert(out[i]);if(e!=out[i]){wrong++;worst=std::max(worst,gap(e,out[i]));if(ix[i]==16)moved++;if(ix[i]<16||e!=pal[ix[i]])mid++;}}
    fprintf(csv,"%d,%zu,%zu,%d,%d,%d,%d,%d,%d,%d,%d\n",n,a.size(),b.size(),mixed,cnt,mixed-cnt,moved,23040-wrong,wrong,worst,mid);
    if(shots.count(n)){FILE*f=fopen((pre+"-"+std::to_string(n)+".bin").c_str(),"wb");for(int i=0;i<23040;i++){int w[2]={o[i],out[i]};for(int x:w){fputc(x>>8,f);fputc(x&255,f);}fputc(ix[i],f);}fclose(f);}
   }

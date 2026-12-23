@@ -1,6 +1,6 @@
-# Playing EverGear 1.2
+# Playing EverGear 1.3
 
-[Home](../README.md) · [Download the SD package](https://github.com/MisterPezz82/EverGear/releases/download/v1.2/EverGear-1.2.zip)
+[Home](../README.md) · [Download the SD package](https://github.com/MisterPezz82/EverGear/releases/download/v1.3/EverGear-1.3.zip)
 
 ## First run
 
@@ -76,11 +76,11 @@ Some games change their title or language depending on where the Game Gear was s
 - **Auto** is the default. A Japanese Mega Drive gives you Japan and any other gives you Overseas. The options screen shows which it picked.
 - **Japan** and **Overseas** override it. Press **C** while the game loads, **A** until it says what you want, then **Start**. It goes back to Auto next time you load.
 
-This is new in 1.2 and has only been tested in simulation. Auto on a Japanese console was tested by making the simulator pretend to be one.
+This arrived in 1.2 and has only been tested in simulation. Auto on a Japanese console was tested by making the simulator pretend to be one.
 
 ## Saves
 
-Use the game's own save feature. There are no save states. Saving worked in console testing on 0.8. The save code hasn't changed in 1.2, but I haven't tried loading a 1.1 save in it, so back up `MEGA/gamedata` first. Before trusting a long game, save, load another game, turn the console off and check your save came back. Games that keep saves on an EEPROM chip are not supported.
+Use the game's own save feature. There are no save states. Saving worked in console testing on 0.8. The save code hasn't changed since 1.1, but loading a 1.1 save in 1.3 hasn't been tested, so back up `MEGA/gamedata` first. Before trusting a long game, save, load another game, turn the console off and check your save came back. Games that keep saves on an EEPROM chip are not supported.
 
 ## Troubleshooting
 
@@ -94,6 +94,8 @@ Use the game's own save feature. There are no save states. Saving worked in cons
 | Solid magenta | The settings weren't accepted, or the launcher crashed. Try again, then report it |
 | Black, no picture | The launcher is running but no pictures are arriving. Try another game |
 
-Not supported: Master System games in `.gg` clothing, the link cable and EEPROM saves. Games that change colours partway down the screen may show the wrong ones.
+Not supported: Master System games in `.gg` clothing, the link cable and EEPROM saves.
+
+Some games change colours partway down the screen. EverGear follows one changing colour at a time, which is new in 1.3 and tested in simulation only. James Pond 3, Man Overboard!, Championship Hockey, NBA Jam and Sonic Blast's title screen change several at once, so parts of the picture can still be the wrong colour. Jurassic Park's change isn't followed at all.
 
 To uninstall, run **Rename egg to gg.bat** on your games and delete `MEGA/edapp/egg`.

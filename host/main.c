@@ -10,7 +10,9 @@ typedef unsigned long u32;
 #define CART(n) REG(0x3e0000+2*(n))
 #define PIXELS 0x300000UL
 #define FONT 0x680          /* 128 characters at d000 */
-#define SOLID (FONT+1)
+#define BANDS 0x5e0         /* 18 tiles behind the picture, one for each row of it, at bc00 */
+#define OVERLAYS (CART(6)&0x7f)
+#define FADING (CART(6)&0x100)
 #define TEXT 0x4000         /* palette line 2 */
 #define ROM 0x8000UL        /* the game follows this 32 KiB launcher */
 #include "splash.h"
@@ -22,7 +24,8 @@ typedef unsigned long u32;
    Both planes are scrolled up four lines. The picture is lines 36-179, columns 6-25. The bezel is
    lines 21-198. The display switches on during its black line 20 and off at line 199. The backdrop
    stays black throughout, because it also fills the side borders of the television picture. The bezel has priority, so stray
-   sprite pixels stay behind it. Behind the picture is a solid layer in the game's background colour. */
+   sprite pixels stay behind it. Behind the picture is a layer in the game's background colour. Each of its
+   lines can have its own, from palette line 2, for games that change it as the picture is drawn. */
 #define BEZEL 408
 
 static u32 vram(u16 a) { return 0x40000000UL|((u32)(a&0x3fff)<<16)|(a>>14); }
@@ -102,8 +105,8 @@ SMALL static void draw_splash(void) {
         for(u16 i=0;i<8;i++) { v<<=4; if(b&0x80) v|=15; b<<=1; }
         *(volatile u32 *)0xc00000=v;
     }
-    CTRL=vram(SOLID*32);
-    for(u16 i=0;i<16;i++) DATA=0x1111;
+    CTRL=vram(BANDS*32);
+    for(u16 i=0;i<18*16;i++) DATA=0x1111;
     CTRL=vram(0);
     for(u16 i=0;i<SPLASH_TILES*8;i++) *(volatile u32 *)0xc00000=splash_tiles[i];
     const u16 *m=splash_map; u16 x=0,y=0,n;
@@ -123,7 +126,7 @@ SMALL static u16 setup(void) {
     static const u8 roll[4]={0,1,0,2};
     u16 size=detect_size(),code=codemasters(),region=0;
     fade(0); draw_bezel(); draw_splash(); draw_turbo();
-    show(size,code); text(17,0,"1.2");
+    show(size,code); text(17,0,"1.3");
     u8 made=rom8(0x7fff)>>4;
     u16 sms=sega_header() && (made==3 || made==4);
     text(1,17,sms?"MASTER SYSTEM GAME":"  C MORE OPTIONS  ");
@@ -184,7 +187,8 @@ static inline void run_dma(const struct dma *d,u16 n) {
 }
 /* One refresh, in console lines of 0-261. Sending costs a line per 167 bytes with the display off and
    per 16 bytes with it on. The most a picture can take is 14,634 bytes: 360 tiles, 48 overlay tiles,
-   the map, colours and sprites.
+   the map, colours and sprites. A changing background adds 18 tiles and 14 colours, but then there are at most
+   30 overlay tiles, so that comes to less.
      199  the display goes off, the backdrop becomes the shell colour, tiles 0-61 go
      213  the backdrop becomes black, tiles 62-176 go
      236  the colours go, inside vertical sync, where their dots can't be seen
@@ -197,7 +201,7 @@ static inline void run_dma(const struct dma *d,u16 n) {
 #define END 199
 #define EDGE 213
 #define LATE 294
-static struct dma list[11];
+static struct dma list[12];
 static void build_list(void) {
     set_dma(&list[0],62*16,0,vram(0));
     set_dma(&list[1],115*16,62*16,vram(62*32));
@@ -207,26 +211,29 @@ static void build_list(void) {
     set_dma(&list[5],0,360*16,vram(360*32));
     set_dma(&list[6],17*32+20,0x1c00,vram(0xe000+(5*32+6)*2));
     set_dma(&list[7],0,0x2000,vram(0xf800));
-    for(u16 i=0;i<3;i++) set_dma(&list[8+i],22*16,(LATE+22*i)*16,vram((LATE+22*i)*32));
+    set_dma(&list[8],18*16,0x2400,vram(BANDS*32));   /* only while the colour changes down the picture */
+    for(u16 i=0;i<3;i++) set_dma(&list[9+i],22*16,(LATE+22*i)*16,vram((LATE+22*i)*32));
 }
 /* One refresh from line 199 to the last late tile. Returns whether there was a new picture. */
 static u16 refresh(void) {
-    u16 y;
+    u16 y,fading=0;
     while((y=line())<END) if(y<END-2) service_pad();
     CART(10)=1;                                      /* the handheld times itself by this */
     VREG=0x8114;
     u16 fresh=CART(7)&1;
     if(fresh) {
-        u16 n=CART(6),t=n?n*16:16,s=n?n*4:4;
+        u16 n=OVERLAYS,t=n?n*16:16,s=n?n*4:4;
+        fading=FADING;
+        list[3].len_lo=0x9300|(fading?15:1); list[3].src_lo=0x9500|(fading?0x21:0);
         list[5].len_hi=0x9400|(t>>8); list[5].len_lo=0x9300|(t&255);
         list[7].len_hi=0x9400|(s>>8); list[7].len_lo=0x9300|(s&255);
         run_dma(list,1);
     }
     do y=line(); while(y>=TOP && y<EDGE);       /* the counter can step back a line */
-    if(fresh) run_dma(list+1,7);                /* colours land in vertical sync */
+    if(fresh) run_dma(list+1,fading?8:7);                /* colours land in vertical sync */
     do y=line(); while(y<1 || y>=END);          /* 0 can step back to 255, which would end the next wait */
     switch_on(TOP);
-    if(fresh) for(u16 i=8;i<11;i++) { service_pad(); run_dma(list+i,1); }
+    if(fresh) for(u16 i=9;i<12;i++) { service_pad(); run_dma(list+i,1); }
     return fresh;
 }
 
@@ -251,7 +258,9 @@ static u16 coloured;
 static void colours(void) {
     const volatile u32 *s=(const volatile u32 *)(PIXELS+0x1f00*2);
     CTRL=0xc0000000; for(u16 i=0;i<16;i++) *(volatile u32 *)0xc00000=s[i];
-    CTRL=0xc0420000; DATA=REG(PIXELS+0x1f00*2);
+    CTRL=0xc0420000;
+    if(FADING) { const volatile u16 *q=(const volatile u16 *)(PIXELS+0x1f21*2); for(u16 i=0;i<15;i++) DATA=q[i]; }
+    else DATA=REG(PIXELS+0x1f00*2);
     coloured=1;
 }
 static void put(u32 cmd,u32 from,u16 longs) {
@@ -263,8 +272,9 @@ static void put(u32 cmd,u32 from,u16 longs) {
     check();
 }
 static void copy_cpu(void) {
-    u16 n=CART(6);
+    u16 n=OVERLAYS;
     coloured=0;
+    if(FADING) for(u16 i=0;i<18;i+=6) put(vram((BANDS+i)*32),0x2400+i*16,48);
     for(u16 r=0;r<18;r++) put(vram(0xe000+((r+5)*32+6)*2),0x1c00+r*32,10);
     for(u16 i=0;i<48;i+=16) put(vram(0xf800+i*8),0x2000+i*4,32);
     for(u16 i=0;i<n;i+=4) put(vram((360+i)*32),(360+i)*16,32);
@@ -274,7 +284,7 @@ static void copy_cpu(void) {
 static u16 verify(void) {
     const volatile u16 *s=(const volatile u16 *)PIXELS;
     CTRL=0x00000000;
-    for(u16 n=(360+CART(6))*16;n;n--) if(DATA!=*s++) return 0;
+    for(u16 n=(360+OVERLAYS)*16;n;n--) if(DATA!=*s++) return 0;
     CTRL=0x20000003;                             /* e000 */
     for(u16 i=0;i<(5*32+6);i++) (void)DATA;
     s=(const volatile u16 *)(PIXELS+0x1c00*2);
@@ -291,7 +301,7 @@ SMALL static void draw_bezel(void) {
     for(u16 i=0;i<1024;i++) DATA=0xe000|BEZEL;   /* tile 0 is solid black */
     const u16 *m=bezel_map; u16 x=0,y=3,n;
     while((n=*m++)) {
-        u16 v=*m++; v=v==0xffff?TEXT|SOLID:0xe000|(v+BEZEL);
+        u16 v=*m++; v=v==0xffff?TEXT|(BANDS+y-5):0xe000|(v+BEZEL);
         for(;n;n--) { CTRL=vram(0xc000+(y*32+x)*2); DATA=v; if(++x==32) { x=0; y++; } }
     }
     CTRL=0xc0600000;
@@ -299,7 +309,7 @@ SMALL static void draw_bezel(void) {
     CTRL=vram(0xf800); DATA=0; DATA=0; DATA=0; DATA=0;
 }
 void main(void) {
-    if(CART(0)!=0x4747 || CART(1)!=9) fail(0x00e);   /* red: wrong mapper */
+    if(CART(0)!=0x4747 || CART(1)!=10) fail(0x00e);   /* red: wrong mapper */
     VREG=0x8104; VREG=0x8731;
     if(!setup()) fail(0xe0e);                        /* magenta: no readback */
     u16 cpu=~phase(0)&0x10; phase(0x40);             /* hold A: no block copies */

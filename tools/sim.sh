@@ -23,6 +23,7 @@ ghdl --synth --std=08 -fsynopsys -frelaxed --out=verilog --no-formal video >vide
 sed -i -E 's/\bdo\b/do_o/g; s/\bpriority\b/prio/g; s/u0_\\reg /u0_regs /g' T80s.v vdp.v
 cd ../..
 python3 sim/testrom.py build/rom.hex build/test.gg
+mkdir -p build/fade; python3 sim/testrom.py build/fade/rom.hex build/fade.gg fade
 sed 's/#(\.[^;]*)) cpu(/cpu(/; s/vdp #(\.MAX_SPPL(7)) graphics/vdp graphics/' rtl/gg_machine.sv >build/sim/gg_machine.sv
 verilator -cc -O2 -j 8 -Wno-fatal -Wno-lint --top-module tb build/sim/gg_machine.sv rtl/gg_mapper.sv rtl/gg_sync.sv rtl/gg_rom.sv rtl/gg_frame.sv rtl/gg_match.sv rtl/core/jt89*.v build/sim/T80s.v build/sim/vdp.v build/sim/video.v sim/tb.sv --exe ../sim/run.cpp --Mdir build/obj --build
 verilator -cc -O2 -Wno-fatal -Wno-lint --top-module gg_frame rtl/gg_frame.sv rtl/gg_match.sv --exe "$PWD/sim/frame.cpp" --Mdir build/objf --build
@@ -30,4 +31,5 @@ cd build
 # Console clocks up to 200 ppm either way, and a first sync that's 5 lines out.
 pids=; ./objf/Vgg_frame & pids="$pids $!"
 for o in "0 0" "-200 0" "200 0" "0 5" "100 30"; do d=r${o// /_}; mkdir -p $d; cp rom.hex $d; (cd $d; ../obj/Vtb "${1:-30}" host.bin $o) & pids="$pids $!"; done
-rc=0; for p in $pids; do wait $p || rc=1; done; cp r0_0/frame.txt r0_0/host.bin .; echo "RESULT frame checks rc $rc"; exit $rc
+(cd fade; ../obj/Vtb 150 host.bin 0 0 140) & pids="$pids $!"
+rc=0; for p in $pids; do wait $p || rc=1; done; cp r0_0/frame.txt r0_0/host.bin .; cp fade/host.bin fade.bin; echo "RESULT frame checks rc $rc"; exit $rc

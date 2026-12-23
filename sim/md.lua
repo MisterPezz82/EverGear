@@ -1,7 +1,7 @@
 -- Compiled launcher on MAME's Mega Drive, with the FPGA replaced by recorded frames that
 -- arrive at the handheld's own rate (59.92 a second), whatever the launcher is doing.
 local f=assert(io.open(os.getenv('FRAMES'),'rb')); local all=f:read('*a'); f:close()
-local W=7113; local total=#all//(2*W); assert(total>=4)
+local W=7416; local total=#all//(2*W); assert(total>=4)
 local env=function(n) return tonumber(os.getenv(n) or '0') end
 local press,menu,bad,phase,hold=env('PRESS')==1,env('MENU')==1,env('BAD'),env('PHASE'),env('HOLD')==1
 -- The handheld is held in step, so pictures come once a console refresh. Each is ready 2.3 lines before the
@@ -13,7 +13,7 @@ local born,shown,pend,ready,made,dropped,releases,opens,start,cur=nil,0,false,fa
 local onmin,onmax,offmin,offmax=999,0,999,0
 local edge,onpos,off,back={999,0},{999,0},false,{}
 local function span(t,y) t[1]=math.min(t[1],y);t[2]=math.max(t[2],y) end
-local WANT=120
+local WANT=env('WANT')>0 and env('WANT') or 120
 local function safe(f) return function(...)
   local r=table.pack(pcall(f,...)); if not r[1] then print('SCRIPT ERROR '..tostring(r[2])); return end
   return table.unpack(r,2) end end
@@ -50,7 +50,7 @@ emu.register_frame_done(safe(function()
   taps[0]=s:install_read_tap(0xa10000,0xa10001,'version',safe(function(a,d) return env('JP')==1 and d&0xff7f or d|0x80 end))
   taps[3]=s:install_read_tap(0x3e0000,0x3e001f,'regs',safe(function(a) step()
     local i=(a&31)//2
-    if i==0 then return 0x4747 elseif i==1 then return 9 elseif i==4 then return mode
+    if i==0 then return 0x4747 elseif i==1 then return 10 elseif i==4 then return mode
     elseif i==5 then return 1 elseif i==6 then return word(cur,0) elseif i==7 then return ready and 1 or 0 end return 0 end))
   taps[4]=s:install_write_tap(0x3e0000,0x3e001f,'cmd',safe(function(a,d) step()
     local i=(a&31)//2
@@ -70,10 +70,12 @@ emu.register_frame_done(safe(function()
   taps[5]=s:install_read_tap(0x300000,0x307fff,'pixels',safe(function(a)
     local w=(a&0x7fff)//2; assert(ready,'read without a frame'); reads=reads+1
     local v
-    if w<6528 then v=word(cur,1+w); assert(v~=0xdead or w>=5760+word(cur,0)*16,'')
+    if w<6528 then v=word(cur,1+w); assert(v~=0xdead or w>=5760+(word(cur,0)&127)*16,'')
     elseif w>=0x1c00 and w<0x1e40 then local r,c=(w-0x1c00)//32,(w-0x1c00)%32; v=c<20 and word(cur,6529+r*20+c) or 0
     elseif w>=0x1f00 and w<0x1f20 then v=word(cur,6889+w-0x1f00)
     elseif w>=0x2000 and w<0x20c0 then v=word(cur,6921+w-0x2000)
+    elseif w>=0x1f21 and w<0x1f30 then v=word(cur,7113+w-0x1f21); bands=true
+    elseif w>=0x2400 and w<0x2520 then v=word(cur,7128+w-0x2400)
     else error('bad address '..w) end
     return reads<=bad and (bad<1e8 or (not born) or reads<30000) and reads%97==0 and v~1 or v end))
  end

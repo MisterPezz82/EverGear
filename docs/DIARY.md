@@ -86,7 +86,15 @@ The day EverGear came out, somebody in Japan tried it on a Japanese Mega Drive. 
 
 Games can ask the Game Gear where it was sold. We'd been answering "overseas" every single time without checking. I hadn't noticed, because I am overseas.
 
-So 1.2 has a region setting. Leave it on Auto and it follows the console. This one went out on simulation alone, before I'd tried it on the telly, which is either confidence or the start of another chapter.
+So 1.2 has a region setting. Leave it on Auto and it follows the console. It went out on simulation alone, which is either confidence or the start of another chapter.
+
+## The sky was the wrong colour
+
+With the region sorted, Power Strike II had a lovely title screen in completely the wrong colour. The sky was plain blue. It's meant to fade up from black.
+
+The game does it by changing one colour over and over while the picture is still being drawn. EverGear was taking one set of colours per picture, so it got whatever the paint pot held at the end. Every version had done it. It took another player and me looking properly at one title screen to notice.
+
+1.3 follows that one colour down the screen. We went through 486 games and 19 do something similar. A few change several colours at once, because of course they do, and those are only partly fixed.
 
 ## Who did what?
 
