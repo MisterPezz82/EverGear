@@ -75,7 +75,7 @@ The FPGA runs the Game Gear and packs each finished 160 × 144 picture into Mega
 
 The external pins have no timing constraints, so those figures cover the inside of the chip only.
 
-1.3 is working on my console. Everything below is simulation.
+1.3 is working on my console, and so is setting the region to Japan. Everything below is simulation.
 
 - **Fading colours:** 37 of 38 title pictures compared from Power Strike II and GG Aleste II match the original's colours exactly, and the other is 65 pixels out. In 1.2, 26 of the 38 were wrong. Space Harrier and Man Overboard! matched in the 26 pictures compared, OutRun was 87 pixels out, and Sonic Blast's top banner is still wrong.
 - **Which games do it:** 489 released, revised and unlicensed games ran in MAME for 150 seconds each with buttons pressed blindly. Three didn't finish. Of the other 486, 19 steadily change colours down the picture. Anything that only happens later in a game would have been missed.

@@ -76,7 +76,7 @@ Some games change their title or language depending on where the Game Gear was s
 - **Auto** is the default. A Japanese Mega Drive gives you Japan and any other gives you Overseas. The options screen shows which it picked.
 - **Japan** and **Overseas** override it. Press **C** while the game loads, **A** until it says what you want, then **Start**. It goes back to Auto next time you load.
 
-This arrived in 1.2 and has only been tested in simulation. Auto on a Japanese console was tested by making the simulator pretend to be one.
+Choosing Japan works on my console. Auto on a Japanese console has only been tested by making the simulator pretend to be one, so if you have the real thing, please tell me.
 
 ## Saves
 
