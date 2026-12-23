@@ -43,7 +43,8 @@ def listed(rom,size):
     for a in [*range(0x7ff0,0x8000,2),0x9de,0x29fe,0x412e]: h=((h<<5|h>>11)+w(a))&65535
     r[0x7980:0x7982]=((want-(h<<5|h>>11))&65535).to_bytes(2,'big'); return bytes(r)
 cases=[('sega64',test,3,'ff',{'PRESS':1}),('codies64',bytes(cm),0x103,'00',{'PHASE':50}),('mirrored',test*2,3,'ff',{'PHASE':100}),
- ('setup',test,0x107,'ff',{'MENU':1,'PHASE':150}),('turbo',test,0x207,'ff',{'MENU':1,'TURBO':1}),('quickturbo',test,0x203,'ff',{'TURBO':1}),('unknown',bytes(big),31,'ff',{'PHASE':-50}),('listed128',listed(test,2)+noise,7,'00',{}),('listed1m',listed(test,5)+noise,63,'00',{}),
+ ('setup',test,0x107,'ff',{'MENU':1,'PHASE':150}),('turbo',test,0x207,'ff',{'MENU':1,'TURBO':1}),('quickturbo',test,0x203,'ff',{'TURBO':1}),('japan',test,0x403,'ff',{'JP':1}),
+ ('setjapan',test,0x507,'ff',{'MENU':1,'A':1}),('setoverseas',test,0x107,'ff',{'MENU':1,'A':2,'JP':1}),('unknown',bytes(big),31,'ff',{'PHASE':-50}),('listed128',listed(test,2)+noise,7,'00',{}),('listed1m',listed(test,5)+noise,63,'00',{}),
  ('noisy',test+noise,31,'00',{}),('codiesnoisy',cmn+noise,0x103,'00',{}),('early',test,3,'ff',{'PHASE':-400}),
  ('retry',test,3,'ff',{'BAD':6000}),('badcopy',test,3,'ff',{'BAD':10**9}),('cpucopy',test,3,'ff',{'HOLD':1})]
 bezel_pal=[int(v,16) for v in Path('host/bezel.h').read_text().split('bezel_pal[16]={')[1].split('}')[0].split(',')]
@@ -121,6 +122,6 @@ def go(c):
         if best: why.append(f'{best} wrong pixels')
         print(name,'PASS' if not why else 'FAIL '+', '.join(why),d['STEP'],d['ONPOS'],d['EDGE'],d['LINES'],d['DONE'],'wrong pixels',best,flush=True); return not why
 if __name__=='__main__' and len(sys.argv)>1:
-    cases=[(f'cpucopy{p}',test,3,'ff',{'HOLD':1,'PHASE':p*100}) for p in range(-80,81,20)]
+    cases=[(f'options{a}',test*4,0x403 if a==1 else 3,'ff',{'MENU':1,'PLAIN':1,'A':a}) for a in range(3)] if sys.argv[1]=='options' else [(f'cpucopy{p}',test,3,'ff',{'HOLD':1,'PHASE':p*100}) for p in range(-80,81,20)]
 if __name__=='__main__':
     with ThreadPoolExecutor(4) as p: sys.exit(not all(list(p.map(go,cases))))

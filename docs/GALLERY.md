@@ -4,11 +4,11 @@
 
 There are two kinds of picture here and they are not the same thing. Every one is labelled.
 
-## EverGear 1.1
+## EverGear 1.2
 
 ### The loading screen
 
-The real 1.1 launcher running in MAME, with a test program instead of a game. Press B while it loads and Turbo comes on.
+The real 1.2 launcher running in MAME, with a test program instead of a game. Press B while it loads and Turbo comes on.
 
 ![The egg rolls along the loading bar and the Turbo button switches on](screens/loading.gif)
 
@@ -16,9 +16,15 @@ The real 1.1 launcher running in MAME, with a test program instead of a game. Pr
 |---|---|
 | ![TURBO OFF on a blue button](screens/loading-turbo-off.png) | ![TURBO ON on a pink button](screens/loading-turbo-on.png) |
 
+### The region setting
+
+| Auto | Japan | Overseas |
+|---|---|---|
+| ![Region on Auto, showing Overseas](screens/options-auto.png) | ![Region set to Japan](screens/options-japan.png) | ![Region set to Overseas](screens/options-overseas.png) |
+
 ## Game pictures, simulated
 
-Five games were run through the whole FPGA design in Verilator on a PC. The FPGA file is the same in 1.0 and 1.1, and these frames show the colours it sends to the Mega Drive. A script then placed them in the 1.1 bezel, added the black borders a television can show, and stretched them to the shape a 4:3 television gives them. They can't prove what a real console does.
+Six games were run through the whole FPGA design in Verilator on a PC, and these frames show the colours it sends to the Mega Drive. The GG Aleste II pair comes from 1.2. The rest were made with 1.0, and 1.2 set to Overseas gave the same pictures in every frame compared. A script then placed them in the bezel, added the black borders a television can show, and stretched them to the shape a 4:3 television gives them. They can't prove what a real console does.
 
 | Sonic the Hedgehog | Sonic, title screen |
 |---|---|
@@ -27,6 +33,12 @@ Five games were run through the whole FPGA design in Verilator on a PC. The FPGA
 | ![Two heroes running below a flying machine](screens/gunstar.png) | ![A boy on a street with lamps and bushes](screens/cola.png) |
 | **Sylvan Tale** | **Yu Yu Hakusho 2** |
 | ![Sylvan Tale title](screens/sylvan.png) | ![Yu Yu Hakusho 2 title screen](screens/yuyu.png) |
+
+One game file, two regions:
+
+| Japan | Overseas |
+|---|---|
+| ![GG Aleste II title screen](screens/aleste2-japan.png) | ![Power Strike II title screen](screens/aleste2-overseas.png) |
 
 The Game Gear can choose from 4,096 colours. The Mega Drive has 512. EverGear picks the closest one for each.
 

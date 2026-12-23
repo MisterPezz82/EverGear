@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Game Gear around the SMS_MiSTer Z80, VDP and PSG. Clock is 12x the CPU clock.
-module gg_machine(input clk,reset,codemasters,turbo,stall,input [7:0] page_mask,
+module gg_machine(input clk,reset,codemasters,turbo,japan,stall,input [7:0] page_mask,
     input [7:0] pad, // active high: start,0,2,1,right,left,down,up
     output [15:0] a,output [7:0] dout,
     output [21:0] rom_addr,input [7:0] rom_q,
@@ -50,7 +50,7 @@ module gg_machine(input clk,reset,codemasters,turbo,stall,input [7:0] page_mask,
     always @(posedge clk)
         if(a[7:6]==2'b11) io_q<=a[0]?8'hff:{2'b11,~pad[5:0]};
         else case(a[5:0])
-            0:io_q<={!pad[7],7'b1000000};
+            0:io_q<={!pad[7],!japan,6'b000000}; // Start, sold outside Japan, 60 Hz
             1:io_q<={pdr[7],ddr[6:0]|pdr[6:0]};
             2:io_q<=ddr;
             3:io_q<=txd;

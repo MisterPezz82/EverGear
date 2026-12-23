@@ -142,7 +142,7 @@ module top(
     wire [3:0] idx=MD_A[4:1];
     reg run=0,ack=0,sync=0;
     reg [7:0] pad=0;
-    reg [9:0] cart=10'h0ff; // turbo, codemasters, 16 KiB page mask
+    reg [10:0] cart=11'h0ff; // Japan, turbo, codemasters, 16 KiB page mask
     // Cooldown between complete TH transactions, ~3.05 ms at 42.97 MHz.
     reg [17:0] wait_pad=0;
     wire pad_ready=wait_pad==0;
@@ -155,11 +155,11 @@ module top(
         write_idx<=idx;
         write_data<=MD_D;
         if(!pad_ready)wait_pad<=wait_pad-1'b1;
-        if(rst[2])begin run<=0;pad<=0;cart<=10'h0ff;wait_pad<=0;end
+        if(rst[2])begin run<=0;pad<=0;cart<=11'h0ff;wait_pad<=0;end
         else if(write_hist[2:1]==1)case(write_idx)
             2:run<=write_data[0];
             3:begin pad<=write_data[7:0]; wait_pad<=18'd131072; end
-            4:if(!run)cart<=write_data[9:0];
+            4:if(!run)cart<=write_data[10:0];
             9:ack<=1;
             10:sync<=1;
             default:;
@@ -187,10 +187,10 @@ module top(
     reg [15:0] response;
     always @* case(idx)
         0:response=16'h4747;
-        1:response=16'h0008;
+        1:response=16'h0009;
         2:response={15'd0,run};
         3:response={8'd0,pad};
-        4:response={6'd0,cart};
+        4:response={5'd0,cart};
         5:response={15'd0,pad_ready};
         6:response={9'd0,overlays};
         7:response={15'd0,ready};
@@ -234,7 +234,7 @@ module top(
     assign BRM_LBn=!(live && cart_sel);assign BRM_UBn=1'b1;
     wire stall;
     gg_sync lock(.clk(pc),.reset(rst[2]),.sync(sync),.tall(tall),.y(y),.stall(stall));
-    gg_machine core(.clk(pc),.reset(!live),.codemasters(cart[8]),.turbo(cart[9]),.stall(stall),.page_mask(cart[7:0]),.pad(pad),
+    gg_machine core(.clk(pc),.reset(!live),.codemasters(cart[8]),.turbo(cart[9]),.japan(cart[10]),.stall(stall),.page_mask(cart[7:0]),.pad(pad),
         .a(za),.dout(zd),.rom_addr(rom_addr),.rom_q(rom_q),
         .ram_wr(ram_wr),.ram_q(SRM_D[7:0]),.cart_sel(cart_sel),.cart_wr(cart_wr),
         .cart_addr(cart_addr),.cart_q(BRM_D[7:0]),.pix(pix),.x(x),.y(y),.tall(tall),.index(index),

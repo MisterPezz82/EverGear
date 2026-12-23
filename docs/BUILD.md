@@ -59,24 +59,29 @@ The FPGA runs the Game Gear and packs each finished 160 × 144 picture into Mega
 - **Colours.** `tools/match.py` makes a table giving the closest of the Mega Drive's 512 colours for each of the Game Gear's 4,096. Greys stay grey.
 - **Two palettes.** A Mega Drive tile can use one palette. When a Game Gear tile needs both, the second goes on top as a sprite, up to 48 tiles a picture. After that, the closest colour available is used.
 - **Game size.** The EverDrive doesn't say how big a game is. `host/size.h` checks a list of known awkward games, then a Codemasters header, then blank memory, and otherwise assumes 512 KB. The [size list](game-sizes.csv) came from checking 1,056 games.
+- **Region.** Games read it from bit 6 of port 0. The launcher sets that from your choice, or from the Mega Drive's own version register on Auto.
 - **Game memory.** The chip refreshes itself only when it isn't selected, so `rtl/gg_rom.sv` reads each word in a short pulse and lets go.
 
-## The numbers for 1.1
-
-1.1 changed only the launcher, so `mapper.rbf` is the same file as in 1.0 and so are its figures.
+## The numbers for 1.2
 
 | | |
 |---|---|
-| Logic elements | 6,448 of 15,408 (42%) |
+| Logic elements | 6,423 of 15,408 (42%) |
 | M9K memory blocks | 56 of 56. It's full |
-| Worst setup slack | 3.196 ns |
-| Worst hold slack | 0.145 ns |
+| Worst setup slack | 2.834 ns |
+| Worst hold slack | 0.129 ns |
 | Tool | Quartus II 13.1.4 |
 
 The external pins have no timing constraints, so those figures cover the inside of the chip only.
 
-In simulation, the FPGA design ran the test program with the console's clock up to 200 parts per million out and delivered a new picture every refresh. Five real games ran for 1,500 frames at both speeds without losing a picture. All 360 pictures compared were identical to 0.9's.
+Everything below is simulation. 1.2 hasn't run on a console yet.
 
-The launcher is tested separately in MAME, fifteen cases in all, with every pixel of the bezel and picture checked where it uses block copies. For 1.1 that test also checks the side borders and how early in its line the display switches on. 1.0 fails both. MAME doesn't draw the flickering dots I saw on the console, so it can't show that they're gone.
+- **Whole FPGA design:** the test program ran with the console's clock up to 200 parts per million out. No picture was lost and no pixel was wrong.
+- **Region:** one GG Aleste II file starts as GG Aleste II on Japan and Power Strike II on Overseas.
+- **Five other games:** they ran for 1,500 frames in both regions without losing a picture. On Overseas, all 180 pictures compared match 1.1. On Japan only Sonic differed, in 12 pictures. I had three of them checked, and they just lack the TM marks.
+- **Saves:** Sylvan Tale writes the same save data in both regions. Loading a 1.1 save through the EverDrive hasn't been tested.
+- **Turbo:** last run with real games on 1.0. That code hasn't changed since.
+- **Launcher:** eighteen cases in MAME, three of them for the region. Every pixel of the bezel and picture is checked where it uses block copies. MAME doesn't prove block copy timing, and it doesn't draw the flickering dots I saw in 1.0.
+- **Mixed files:** 1.1 and 1.2 files used together stop on red, tried both ways round.
 
 Known gaps are in the [player's guide](PLAY.md#troubleshooting).

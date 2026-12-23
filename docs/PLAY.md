@@ -1,6 +1,6 @@
-# Playing EverGear 1.1
+# Playing EverGear 1.2
 
-[Home](../README.md) · [Download the SD package](https://github.com/MisterPezz82/EverGear/releases/download/v1.1/EverGear-1.1.zip)
+[Home](../README.md) · [Download the SD package](https://github.com/MisterPezz82/EverGear/releases/download/v1.2/EverGear-1.2.zip)
 
 ## First run
 
@@ -24,7 +24,7 @@ SD card/
 
 4. Eject safely, insert the card with the power off and open the game from the EverDrive menu. Open the game, not `app.md`.
 
-**Upgrading?** Replace `app.md` and `mapper.rbf` together. One old and one new stops on a red screen.
+**Upgrading?** Replace `app.md` and `mapper.rbf` together. One old and one new stops on a red screen. Your games and `MEGA/gamedata` stay where they are.
 
 ## Turning .gg into .egg
 
@@ -50,6 +50,7 @@ Decide on names before you start saving. I haven't tested whether a renamed game
 | Start | Start |
 | B while a game loads | Turbo on or off |
 | C while a game loads | More options |
+| A on the options screen | Region: Auto, Japan or Overseas |
 | Hold A as the loading screen fades | Slower picture copying. Only for a corrupt picture |
 
 ## The loading screen
@@ -60,13 +61,26 @@ Decide on names before you start saving. I haven't tested whether a renamed game
 
 You get about two seconds. Press **B** to switch Turbo, or do nothing and the game starts by itself.
 
-Press **C** and it waits for you instead. **Left** and **Right** change the game size, **C** changes the cartridge type, **B** still switches Turbo and **Start** plays. Most games never need this. Nothing is remembered, so choose again next time you load.
+Press **C** and it waits for you instead. **Left** and **Right** change the game size, **C** changes the cartridge type, **A** changes the region, **B** still switches Turbo and **Start** plays. Most games never need this. Nothing is remembered, so choose again next time you load.
 
 **Turbo** runs the Game Gear's processor one and a half times as fast, as MiSTer's Z80 Speed option does. It helps games that slow down when they're busy, and it removed Sonic's slowdown on my console. Some games may misbehave, so it's off unless you ask.
 
+## Region
+
+| Auto | Japan | Overseas |
+|:--:|:--:|:--:|
+| ![Options screen with the region on Auto, showing Overseas](screens/options-auto.png) | ![Options screen with the region set to Japan](screens/options-japan.png) | ![Options screen with the region set to Overseas](screens/options-overseas.png) |
+
+Some games change their title or language depending on where the Game Gear was sold. GG Aleste II becomes Power Strike II overseas. Plenty of games never check.
+
+- **Auto** is the default. A Japanese Mega Drive gives you Japan and any other gives you Overseas. The options screen shows which it picked.
+- **Japan** and **Overseas** override it. Press **C** while the game loads, **A** until it says what you want, then **Start**. It goes back to Auto next time you load.
+
+This is new in 1.2 and has only been tested in simulation. Auto on a Japanese console was tested by making the simulator pretend to be one.
+
 ## Saves
 
-Use the game's own save feature. There are no save states. Saving worked in console testing on 0.8. Before trusting a long game, save, load another game, turn the console off and check your save came back. Games that keep saves on an EEPROM chip are not supported.
+Use the game's own save feature. There are no save states. Saving worked in console testing on 0.8. The save code hasn't changed in 1.2, but I haven't tried loading a 1.1 save in it, so back up `MEGA/gamedata` first. Before trusting a long game, save, load another game, turn the console off and check your save came back. Games that keep saves on an EEPROM chip are not supported.
 
 ## Troubleshooting
 
@@ -75,6 +89,7 @@ Use the game's own save feature. There are no save states. Saving worked in cons
 | Full-size picture, wrong colours, no EverGear loading screen | The file is still `.gg`, so the EverDrive ran it itself. Rename it to `.egg` |
 | File not recognised | Check for OS 4.08 or later, and for an accidental `MEGA/MEGA` folder |
 | Garbled graphics in one game | Press C while it loads and try another size. Please report the game and the size that worked |
+| Wrong title or language | Press C while it loads, then A to change the region. Not every game has more than one |
 | Solid red | `app.md` and `mapper.rbf` don't match. Copy both again |
 | Solid magenta | The settings weren't accepted, or the launcher crashed. Try again, then report it |
 | Black, no picture | The launcher is running but no pictures are arriving. Try another game |

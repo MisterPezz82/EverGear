@@ -38,17 +38,19 @@ emu.register_frame_done(safe(function()
   taps[2]=s:install_read_tap(0xa10002,0xa10003,'pad',safe(function(a,d)
     if menu and not run then
       if n<100 then return th~=0 and 0xffdf or 0xfff3 end
-      if n>=110 and n<114 then return th~=0 and 0xfff7 or 0xfff3 end
-      if n>=120 and n<124 then return th~=0 and (env('TURBO')==1 and 0xffef or 0xffdf) or 0xfff3 end
+      if env('PLAIN')==0 and n>=110 and n<114 then return th~=0 and 0xfff7 or 0xfff3 end
+      local a=env('A'); if a>0 and n>=115 and n<118 or a>1 and n>=125 and n<127 then return th~=0 and 0xffff or 0xffe3 end
+      if env('PLAIN')==0 and n>=120 and n<124 then return th~=0 and (env('TURBO')==1 and 0xffef or 0xffdf) or 0xfff3 end
       if n>=130 and n<134 then return th~=0 and 0xffff or 0xffd3 end
     end
     if env('TURBO')==1 and not menu and not run and n>=90 and n<96 then return th~=0 and 0xffef or 0xfff3 end   -- B tapped
     if hold then return th~=0 and 0xffff or 0xffe3 end                -- A held
     if run and press then return th~=0 and 0xffd7 or 0xffd3 end       -- C, right, Start
     return th~=0 and 0xffff or 0xfff3 end))
+  taps[0]=s:install_read_tap(0xa10000,0xa10001,'version',safe(function(a,d) return env('JP')==1 and d&0xff7f or d|0x80 end))
   taps[3]=s:install_read_tap(0x3e0000,0x3e001f,'regs',safe(function(a) step()
     local i=(a&31)//2
-    if i==0 then return 0x4747 elseif i==1 then return 8 elseif i==4 then return mode
+    if i==0 then return 0x4747 elseif i==1 then return 9 elseif i==4 then return mode
     elseif i==5 then return 1 elseif i==6 then return word(cur,0) elseif i==7 then return ready and 1 or 0 end return 0 end))
   taps[4]=s:install_write_tap(0x3e0000,0x3e001f,'cmd',safe(function(a,d) step()
     local i=(a&31)//2

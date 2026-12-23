@@ -110,13 +110,22 @@ SMALL static void draw_splash(void) {
     while((n=*m++)) { u16 v=*m++; for(;n;n--) { cell(x,y,v); if(++x==20) { x=0; y++; } } }
 }
 static void wink(const u16 *c) { for(u16 i=0;i<8;i++) cell(8+(i&3),2+(i>>2),c[i]); }
+/* What games are told about where the handheld was sold. Auto goes by the Mega Drive: bit 7 of its version register
+   is clear on a Japanese one. */
+static u16 japan(u16 region) { return region?region==1:!(REG8(0xa10001)&0x80); }
+SMALL static void show_region(u16 region) {
+    text(1,11,"                  "); text(1,12,"                  ");
+    text(1,11,"A REGION");
+    text(10,region?11:12,japan(region)?"JAPAN":"OVERSEAS");
+    if(!region) text(10,11,"AUTO");
+}
 SMALL static u16 setup(void) {
     static const u8 roll[4]={0,1,0,2};
-    u16 size=detect_size(),code=codemasters();
+    u16 size=detect_size(),code=codemasters(),region=0;
     fade(0); draw_bezel(); draw_splash(); draw_turbo();
-    show(size,code); text(17,0,"1.1");
-    u8 region=rom8(0x7fff)>>4;
-    u16 sms=sega_header() && (region==3 || region==4);
+    show(size,code); text(17,0,"1.2");
+    u8 made=rom8(0x7fff)>>4;
+    u16 sms=sega_header() && (made==3 || made==4);
     text(1,17,sms?"MASTER SYSTEM GAME":"  C MORE OPTIONS  ");
     egg(10,0);
     vblank(); VREG=0x8144;                           /* the bezel comes first, its screen dark */
@@ -134,10 +143,15 @@ SMALL static u16 setup(void) {
     }
     if(held) {
         text(0,16,"<"); text(19,16,">"); text(1,17,"C TYPE  START PLAY");
-        u8 old=255;
+        CTRL=vram(0xf800); DATA=0;                   /* no egg: its track makes way for the region */
+        text(0,12," "); text(19,12," "); show_region(region);
+        u8 old=255; u16 a_old=1;
         for(;;) {
             vblank(); turbo_button();
             u8 keys=poll(),edge=keys&~old; old=keys;
+            u16 a=~phase(0)&0x10; phase(0x40);
+            if(a && !a_old) { if(++region==3) region=0; show_region(region); }
+            a_old=a;
             if(edge&8) size=size==5?0:size+1;
             if(edge&4) size=size?size-1:5;
             if(edge&0x20) code^=1;
@@ -146,7 +160,7 @@ SMALL static u16 setup(void) {
         }
         do vblank(); while(poll());
     }
-    u16 mode=(turbo<<9)|(code<<8)|((2u<<size)-1);
+    u16 mode=(japan(region)<<10)|(turbo<<9)|(code<<8)|((2u<<size)-1);
     CART(4)=mode;
     for(u16 k=8;k--;) { vblank(); fade(k); }
     vblank(); CTRL=vram(0xf800); DATA=0; DATA=0; DATA=0; DATA=0;
@@ -285,7 +299,7 @@ SMALL static void draw_bezel(void) {
     CTRL=vram(0xf800); DATA=0; DATA=0; DATA=0; DATA=0;
 }
 void main(void) {
-    if(CART(0)!=0x4747 || CART(1)!=8) fail(0x00e);   /* red: wrong mapper */
+    if(CART(0)!=0x4747 || CART(1)!=9) fail(0x00e);   /* red: wrong mapper */
     VREG=0x8104; VREG=0x8731;
     if(!setup()) fail(0xe0e);                        /* magenta: no readback */
     u16 cpu=~phase(0)&0x10; phase(0x40);             /* hold A: no block copies */

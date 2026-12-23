@@ -7,12 +7,17 @@ module tbg(input clk,reset,codies,input [7:0] mask,input [7:0] pad,input [13:0] 
   wire [7:0] d;wire [21:0] ra;wire rw,cs,cw,pix,tall,pw;wire [14:0] ca;wire [8:0] x,y;
   wire [4:0] index,pa;wire [11:0] pd;wire [15:0] right;
   always @(posedge clk) if(we && rw) ram[a[12:0]]<=d;
-  always @(posedge clk) if(we && cw) bat[ca]<=d;
+  // Cartridge RAM is what the EverDrive saves. A sum of every write shows whether two runs would save the same thing.
+  integer saves=0; reg [31:0] save_sum=0; reg cwq=0;
+  always @(posedge clk) begin cwq<=we&&cw; if(we && cw) bat[ca]<=d;
+    if(we && cw && !cwq) begin saves<=saves+1; save_sum<=(save_sum<<5)+save_sum+{9'd0,ca,d}; end end
+  final $display("save: writes %0d sum %h",saves,save_sum);
   assign pal_wr=pw; assign pal_a=pa; assign pal_d=pd;
   assign probe=pix && x>=49 && x<=208 && y>=24 && y<168; assign probe_index=index;
   // Pseudo-static RAM: 93 ns to answer, and it loses data when selected for over 8 us.
   // With +hold it is wired as in 0.5, always selected. With +ideal it is perfect memory.
   // Work RAM is written the way top.sv does it: a pulse on the fourth to seventh clock of the CPU's write.
+  reg japan=0; initial japan=$test$plusargs("japan");
   reg turbo=0; initial turbo=$test$plusargs("turbo");
   reg [3:0] wph=0; reg we=0; reg [7:0] wl=0; integer short_wr=999,min_a=999,ac=0,late=0; reg [15:0] pa_=0; reg rwq=0;
   always @(posedge clk) begin
@@ -38,7 +43,7 @@ module tbg(input clk,reset,codies,input [7:0] mask,input [7:0] pad,input [13:0] 
   end
   final $display("chip: longest select %0d clocks, bits decayed %0d",longest,decayed);
   wire [7:0] rom_now=ideal?rom[ra[19:0]]:hold?(ra[0]?chip_q[7:0]:chip_q[15:8]):fetched;
-  gg_machine core(.clk(clk),.reset(reset),.codemasters(codies),.turbo(turbo),.stall(stall),.page_mask(mask),.pad(pad),.a(a),.dout(d),
+  gg_machine core(.clk(clk),.reset(reset),.codemasters(codies),.turbo(turbo),.japan(japan),.stall(stall),.page_mask(mask),.pad(pad),.a(a),.dout(d),
    .rom_addr(ra),.rom_q(rom_now),.ram_wr(rw),.ram_q(ram[a[12:0]]),.cart_sel(cs),.cart_wr(cw),
    .cart_addr(ca),.cart_q(bat[ca]),.pix(pix),.x(x),.y(y),.tall(tall),.index(index),
    .pal_wr(pw),.pal_a(pa),.pal_d(pd),.left(left),.right(right));

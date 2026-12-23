@@ -1,4 +1,4 @@
-EverGear 1.1
+EverGear 1.2
 Game Gear games on a Mega Drive or Genesis, for the Mega EverDrive Pro.
 https://github.com/MisterPezz82/EverGear
 
@@ -23,7 +23,12 @@ D-pad moves. B is button 1, C is button 2, Start is Start.
 While a game loads, press B for Turbo. It runs the Game Gear's processor
 faster, which helps games that slow down. Some may misbehave.
 Press C while it loads for more options: Left/Right game size,
-C cartridge type, B Turbo, Start plays.
+C cartridge type, A region, B Turbo, Start plays.
+
+REGION
+Auto follows your Mega Drive. Pick Japan or Overseas for games that change
+their title or language. New in 1.2 and tested in simulation only so far.
+1.1 is still at the address above if you need it.
 
 TROUBLE?
 Garbled graphics in one game: press C while it loads and try another size.

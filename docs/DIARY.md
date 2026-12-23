@@ -80,6 +80,14 @@ My full report on the rest of it was "everything else is brilliant". So 1.0 neve
 
 Then I tried 1.1 on the console. My full technical report was "we are good to go". So here it is.
 
+## Wrong country
+
+The day EverGear came out, somebody in Japan tried it on a Japanese Mega Drive. They loaded GG Aleste II, and it introduced itself as Power Strike II.
+
+Games can ask the Game Gear where it was sold. We'd been answering "overseas" every single time without checking. I hadn't noticed, because I am overseas.
+
+So 1.2 has a region setting. Leave it on Auto and it follows the console. This one went out on simulation alone, before I'd tried it on the telly, which is either confidence or the start of another chapter.
+
 ## Who did what?
 
 I asked Claude to build most of this, on top of what ChatGPT and Codex had helped me build for EverBoy. That covers the code, FPGA logic, tests, drawings and the first draft of this diary. I tested on the real console, sent the videos, made the decisions and said "no" to a bezel.

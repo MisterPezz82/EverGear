@@ -19,4 +19,5 @@ e=min(k+104,len(fr))
 g=[tv(q).resize((645,486),Image.LANCZOS).quantize(256,kmeans=2,dither=0) for q in fr[k:e]]
 g[0].save(out/'loading.gif',save_all=True,append_images=g[1:],duration=[34]*(len(g)-1)+[700],loop=0)
 tv(fr[k+20]).save(out/'loading-turbo-off.png'); tv(fr[k+60]).save(out/'loading-turbo-on.png')
+for n,c in(('auto','options0'),('japan','options1'),('overseas','options2')): tv(Image.open(f'build/md-{c}-start.png').convert('RGB')).save(out/f'options-{n}.png')   # from sim/test_host.py options
 print(k,len(fr),len(g))
