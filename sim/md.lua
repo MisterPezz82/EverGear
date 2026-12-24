@@ -40,6 +40,7 @@ emu.register_frame_done(safe(function()
   taps[2]=s:install_read_tap(0xa10002,0xa10003,'pad',safe(function(a,d)
     if menu and not run then
       if env('UP')==1 and n>=104 and n<108 then return th~=0 and 0xfffe or 0xfff2 end
+      local l=(n-104)//8; if n>=104 and l<env('LEFTS') and (n-104)%8<4 then return th~=0 and 0xfffb or 0xfff3 end
       if n<100 then return th~=0 and 0xffdf or 0xfff3 end
       if env('PLAIN')==0 and n>=110 and n<114 then return th~=0 and 0xfff7 or 0xfff3 end
       local a=env('A'); if a>0 and n>=115 and n<118 or a>1 and n>=125 and n<127 then return th~=0 and 0xffff or 0xffe3 end

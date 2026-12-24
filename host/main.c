@@ -77,7 +77,7 @@ static u8 poll(void) {
 }
 static void service_pad(void) { if(CART(5)&1) CART(3)=poll(); }
 
-static const char *const names[]={"32","64","128","256","512","1024"};
+static const char *const names[]={"32","64","128","256","512","1024","2048","4096"};
 #include "sizes_list.h"
 #include "size.h"
 static u16 sega_header(void) {
@@ -150,7 +150,7 @@ SMALL static u16 setup(void) {
     static const u8 roll[4]={0,1,0,2};
     u16 size=detect_size(),code=codemasters(),region=0;
     fade(0); draw_bezel(); draw_splash(); draw_turbo();
-    show(size,code); text(17,0,"1.5");
+    show(size,code); text(17,0,"1.6");
     u8 made=rom8(0x7fff)>>4;
     u16 sms=sega_header() && (made==3 || made==4);
     text(1,17,sms?"MASTER SYSTEM GAME":"  C MORE OPTIONS  ");
@@ -179,8 +179,8 @@ SMALL static u16 setup(void) {
             u16 a=~phase(0)&0x10; phase(0x40);
             if(a && !a_old) { if(++region==3) region=0; show_region(region); }
             a_old=a;
-            if(edge&8) size=size==5?0:size+1;
-            if(edge&4) size=size?size-1:5;
+            if(edge&8) size=size==7?0:size+1;
+            if(edge&4) size=size?size-1:7;
             if(edge&3) { plain^=1; draw_map(); show_bezel(); }
             if(edge&0x20) code^=1;
             if(edge&0x2c) show(size,code);

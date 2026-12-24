@@ -44,7 +44,7 @@ def listed(rom,size):
     r[0x7980:0x7982]=((want-(h<<5|h>>11))&65535).to_bytes(2,'big'); return bytes(r)
 cases=[('sega64',test,3,'ff',{'PRESS':1}),('codies64',bytes(cm),0x103,'00',{'PHASE':50}),('mirrored',test*2,3,'ff',{'PHASE':100}),
  ('setup',test,0x107,'ff',{'MENU':1,'PHASE':150}),('turbo',test,0x207,'ff',{'MENU':1,'TURBO':1}),('quickturbo',test,0x203,'ff',{'TURBO':1}),('japan',test,0x403,'ff',{'JP':1}),
- ('setjapan',test,0x507,'ff',{'MENU':1,'A':1}),('setoverseas',test,0x107,'ff',{'MENU':1,'A':2,'JP':1}),('unknown',bytes(big),31,'ff',{'PHASE':-50}),('listed128',listed(test,2)+noise,7,'00',{}),('listed1m',listed(test,5)+noise,63,'00',{}),
+ ('setjapan',test,0x507,'ff',{'MENU':1,'A':1}),('setoverseas',test,0x107,'ff',{'MENU':1,'A':2,'JP':1}),('unknown',bytes(big),31,'ff',{'PHASE':-50}),('listed128',listed(test,2)+noise,7,'00',{}),('listed1m',listed(test,5)+noise,63,'00',{}),('listed4m',listed(test,7)+noise,255,'00',{}),('set4m',test,0xff,'ff',{'MENU':1,'PLAIN':1,'LEFTS':2}),
  *[(f'{k}mix{m}',test,3,'ff',dict(x,MIX=m)) for m in(1,2,3) for k,x in(('',{}),('fade',{}),('swap',{}),('cpu',{'HOLD':1,'MIXN':263}))],
  ('nobezel',test,0x107,'ff',{'MENU':1,'UP':1}),('noisy',test+noise,31,'00',{}),('codiesnoisy',cmn+noise,0x103,'00',{}),('early',test,3,'ff',{'PHASE':-400}),
  ('retry',test,3,'ff',{'BAD':6000}),('badcopy',test,3,'ff',{'BAD':10**9}),('cpucopy',test,3,'ff',{'HOLD':1}),('cpufade',test,3,'ff',{'HOLD':1}),('cpuswap',test,3,'ff',{'HOLD':1}),

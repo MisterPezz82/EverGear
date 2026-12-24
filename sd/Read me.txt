@@ -1,4 +1,4 @@
-EverGear 1.5
+EverGear 1.6
 Game Gear games on a Mega Drive or Genesis, for the Mega EverDrive Pro.
 https://github.com/MisterPezz82/EverGear
 
@@ -34,9 +34,11 @@ NEW SINCE 1.1
 picture is drawn, such as the Power Strike II title sky. Both work on my console.
 Auto on a Japanese console has been tested in simulation only.
 1.5 follows whole sets of colours, as on Sonic Blast's title, and lets you turn
-the bezel off. The colours seemed right on my console in a test version, but
-1.5 itself has run in simulation only so far. 1.3 is still at the address above
-if you need it.
+the bezel off. The colours seemed right on my console in a test version.
+1.6 takes games up to 4 MB. For a game over 1 MB, press C while it loads, then
+Left or Right to pick 2048 or 4096.
+1.5 and 1.6 have run in simulation only so far. 1.3 is still at the address
+above if you need it.
 
 TROUBLE?
 Garbled graphics in one game: press C while it loads and try another size.

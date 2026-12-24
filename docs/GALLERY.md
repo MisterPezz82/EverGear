@@ -4,11 +4,11 @@
 
 There are two kinds of picture here and they are not the same thing. Every one is labelled.
 
-## EverGear 1.5
+## EverGear 1.6
 
 ### The loading screen
 
-The real 1.5 launcher running in MAME, with a test program instead of a game. Press B while it loads and Turbo comes on.
+The real 1.6 launcher running in MAME, with a test program instead of a game. Press B while it loads and Turbo comes on.
 
 ![The egg rolls along the loading bar and the Turbo button switches on](screens/loading.gif)
 
@@ -28,11 +28,11 @@ The real 1.5 launcher running in MAME, with a test program instead of a game. Pr
 
 ![Sonic with black around the picture](screens/sonic-bezel-off.png)
 
-The options screen is the real 1.5 launcher. The Sonic picture is the simulated one below with the bezel painted out, to show what's left.
+The options screen is the real 1.6 launcher. The Sonic picture is the simulated one below with the bezel painted out, to show what's left.
 
 ### The 1.5 colour fixes
 
-Left to right: the original's colours, EverGear 1.3 and EverGear 1.5. Sonic Blast, G Sonic, James Pond 3, NBA Jam and F1 come from the whole FPGA design in simulation. Man Overboard!, Sonic Triple Trouble and Sonic & Tails 2 are scenes recorded in the MAME emulator, then put through the picture part of each version. None are photos of a console.
+Left to right: the original's colours, EverGear 1.3 and EverGear 1.5. Sonic Blast, G Sonic, James Pond 3, NBA Jam and F1 come from the whole FPGA design in simulation. Man Overboard!, Sonic Triple Trouble and Sonic & Tails 2 are scenes recorded in the MAME emulator, then put through the picture part of each version. None are photos of a console. 1.6 has the same FPGA design as 1.5.
 
 **Sonic Blast.** The title screen.
 

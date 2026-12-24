@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
    How big is the game, and which kind of cartridge? The EverDrive leaves the game in memory
-   without its length, and what follows it is unknown. Sizes are 0-5 for 32-1024 KiB.
+   without its length, and what follows it is unknown. Sizes are 0-7 for 32-4096 KiB.
+   Only the list or the player picks the top two: nothing in memory gives those away.
    sim/audit.c runs this same code on the PC against a whole library. */
 static u8 rom8(u32 a) { return REG8(ROM+a); }
 /* A fingerprint of the header and four places in the first 32 KiB. */
@@ -37,7 +38,7 @@ static u16 codemasters(void) {
    Otherwise 512 KiB: few games are bigger, and most smaller ones work with it too. */
 SMALL static u16 detect_size(void) {
     u16 h=fingerprint(),i=0;
-    for(u16 s=0;s<6;s++) for(;i<size_end[s];i++) if(size_list[i]==h) return s;
+    for(u16 s=0;s<8;s++) for(;i<size_end[s];i++) if(size_list[i]==h) return s;
     if(codemasters()) for(u16 s=0;s<6;s++) if(rom8(0x7fe0)==(2u<<s)) return s;
     h=blank_above();
     return h==5?4:h;

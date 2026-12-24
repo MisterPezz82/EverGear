@@ -1,8 +1,8 @@
-# EverGear 1.5
+# EverGear 1.6
 
 **Play Game Gear games straight from the Mega EverDrive Pro menu on your Mega Drive or Genesis.** Copy your own games onto the SD card, let a small script rename them, and open one from the menu. No 32X, no BIOS and no six AA batteries.
 
-**[Download EverGear 1.5 for SD card](https://github.com/MisterPezz82/EverGear/releases/download/v1.5/EverGear-1.5.zip)** · [Setup & controls](docs/PLAY.md) · [Pezz's diary](docs/DIARY.md) · [Build guide](docs/BUILD.md) · [Credits](CREDITS.md)
+**[Download EverGear 1.6 for SD card](https://github.com/MisterPezz82/EverGear/releases/download/v1.6/EverGear-1.6.zip)** · [Setup & controls](docs/PLAY.md) · [Pezz's diary](docs/DIARY.md) · [Build guide](docs/BUILD.md) · [Credits](CREDITS.md)
 
 The Mega Drive already contains most of a Master System, and the Master System is nearly a Game Gear. So this should have been easy. I'd like that sentence kept as evidence.
 
@@ -21,6 +21,14 @@ The Mega Drive already contains most of a Master System, and the Master System i
 Some Game Gear games slow down when things get busy. **Press B while a game loads** and the button turns pink: **TURBO ON**. The Game Gear's processor then runs one and a half times as fast.
 
 On my console it got rid of Sonic's slowdown. That's a 1991 hedgehog finally going as fast as the box said he would. It's off unless you ask, because some games may not enjoy it, and you choose again each time you load.
+
+## New in 1.6: room for a very big Sonic
+
+EverGear used to stop at 1 MB, which sounded like plenty for a Game Gear. Then I tried Sonic Pocket Adventure, a fan game that weighs in at 4 MB, and there was no room for it.
+
+1.6 takes games up to 4 MB and recognises that one by itself. For any other game over 1 MB, press **C** while it loads, then **Left** or **Right** to pick 2048 or 4096. In simulation Sonic Pocket Adventure now reaches its title and menu, where 1 MB gave a blank screen. The game isn't included.
+
+**What's been tested:** 1.6 has only run in simulation so far. That can't show whether the EverDrive loads a file this big for EverGear. If 1.6 gives you trouble, [1.3 is still here](https://github.com/MisterPezz82/EverGear/releases/tag/v1.3).
 
 ## New in 1.5: seven games get their colours back
 
@@ -70,7 +78,7 @@ If you'd rather have just the game, press **C** while it loads, then **Up**. The
 |:--:|:--:|
 | ![Sonic inside the EverGear bezel](docs/screens/sonic.png) | ![The same Sonic picture with black around it](docs/screens/sonic-bezel-off.png) |
 
-**What's been tested:** the colour fix came first in 1.4, which never came out. On my console it "seems to work" on Sonic Blast, but the bottom of the bezel flickered. 1.5 is meant to cure that. The flicker fix and the bezel switch have only run in simulation so far. If 1.5 gives you trouble, [1.3 is still here](https://github.com/MisterPezz82/EverGear/releases/tag/v1.3).
+**What's been tested:** the colour fix came first in 1.4, which never came out. On my console it "seems to work" on Sonic Blast, but the bottom of the bezel flickered. 1.5 is meant to cure that. The flicker fix and the bezel switch have only run in simulation so far.
 
 ## New in 1.3: the sky's the right colour
 
@@ -97,7 +105,7 @@ That's the same game file twice, in simulation. **Auto** follows your Mega Drive
 ## From download to sofa
 
 1. Back up your SD card, especially `MEGA/gamedata`.
-2. Extract **EverGear-1.5.zip**. Merge its `MEGA` folder into the root of the SD card and keep the existing system files. You should end up with `MEGA/edapp/egg/app.md`, `mapper.rbf` and `config.txt` side by side.
+2. Extract **EverGear-1.6.zip**. Merge its `MEGA` folder into the root of the SD card and keep the existing system files. You should end up with `MEGA/edapp/egg/app.md`, `mapper.rbf` and `config.txt` side by side.
 3. Copy unzipped `.gg` games to a normal games folder. Drag that folder onto **Rename gg to egg.bat**. It goes through every subfolder too, tells you how many it found and asks before touching anything.
 4. Open the **game** in the EverDrive menu. **B** is button 1, **C** is button 2, **Start** is Start. While it loads, press **B** for Turbo or **C** for more options, including the region and the bezel.
 
@@ -120,7 +128,7 @@ An extension the firmware doesn't claim gets passed on to us. So: `.egg`. The fi
 | EverGear 1.0, never released | Sonic ran. Grey lines at the bottom ran too wide and dots flickered at the top left. "Everything else is brilliant" |
 | EverGear 1.1 | Tested on my console before release. "We are good to go" |
 | EverGear 1.4, never released | Sonic Blast's colour fix "seems to work". The bottom of the bezel flickered, in Sonic the Hedgehog too |
-| EverGear 1.5, this one | Not tried yet. Simulation only |
+| EverGear 1.6, this one | Not tried yet. Simulation only |
 | EverGear 1.3 | "Working great". Setting the region to Japan brings up GG Aleste II, and its title sky "looked great" |
 
 That's a short list because it's an honest one. Everything else is simulation: six games run through the FPGA design on a PC, and the size check tried against 1,056 games. That's a size check, not a 1,056-game compatibility list. Check your saves before trusting a long playthrough.

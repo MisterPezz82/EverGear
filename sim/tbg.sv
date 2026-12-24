@@ -1,7 +1,7 @@
 module tbg(input clk,reset,codies,input [7:0] mask,input [7:0] pad,input [13:0] address,input ack,output [15:0] data,
   output ready,output [6:0] overlays,output bands,output swaps,output [15:0] frames,dropped,output [15:0] a,output signed [15:0] left,
   output pal_wr,output [4:0] pal_a,output [11:0] pal_d,output probe,output [4:0] probe_index);
-  reg [7:0] rom[0:1048575],ram[0:8191],bat[0:32767];
+  reg [7:0] rom[0:4194303],ram[0:8191],bat[0:32767];
   integer f,n; string name;
   initial begin void'($value$plusargs("rom=%s",name)); f=$fopen(name,"rb"); n=$fread(rom,f); $fclose(f); end
   wire [7:0] d;wire [21:0] ra;wire rw,cs,cw,pix,tall,pw;wire [14:0] ca;wire [8:0] x,y;
@@ -33,16 +33,16 @@ module tbg(input clk,reset,codies,input [7:0] mask,input [7:0] pad,input [13:0] 
   wire [20:0] rw_word; wire rce; wire [7:0] fetched;
   wire [20:0] chip_a=hold?ra[21:1]:rw_word; wire chip_ce_n=hold?1'b0:rce;
   reg [20:0] last_a=0; reg [15:0] low=0,settle=0; reg [31:0] rnd=32'h1234567; integer decayed=0,longest=0;
-  wire [15:0] chip_q=(!chip_ce_n && (hold || (settle>=4 && last_a==chip_a)))?{rom[{chip_a[18:0],1'b0}],rom[{chip_a[18:0],1'b1}]}:16'hdead;
+  wire [15:0] chip_q=(!chip_ce_n && (hold || (settle>=4 && last_a==chip_a)))?{rom[{chip_a[20:0],1'b0}],rom[{chip_a[20:0],1'b1}]}:16'hdead;
   gg_rom fetch(.clk(clk),.reset(reset),.a(ra),.q(fetched),.word(rw_word),.ce_n(rce),.mem_q(chip_q));
   always @(posedge clk) begin
     last_a<=chip_a; settle<=(chip_ce_n || last_a!=chip_a)?16'd0:settle+(settle!=16'hffff);
     low<=chip_ce_n?16'd0:low+(low!=16'hffff); if(low>longest) longest<=low;
     rnd<={rnd[30:0],rnd[31]^rnd[21]^rnd[1]^rnd[0]};
-    if(!reset && !ideal && low>343 && rnd[17:0]==0) begin rom[rnd[31:13]&{mask[4:0],14'h3fff}]<=rom[rnd[31:13]&{mask[4:0],14'h3fff}]^(8'd1<<rnd[12:10]); decayed<=decayed+1; end
+    if(!reset && !ideal && low>343 && rnd[17:0]==0) begin rom[rnd[31:13]&{mask[7:0],14'h3fff}]<=rom[rnd[31:13]&{mask[7:0],14'h3fff}]^(8'd1<<rnd[12:10]); decayed<=decayed+1; end
   end
   final $display("chip: longest select %0d clocks, bits decayed %0d",longest,decayed);
-  wire [7:0] rom_now=ideal?rom[ra[19:0]]:hold?(ra[0]?chip_q[7:0]:chip_q[15:8]):fetched;
+  wire [7:0] rom_now=ideal?rom[ra]:hold?(ra[0]?chip_q[7:0]:chip_q[15:8]):fetched;
   gg_machine core(.clk(clk),.reset(reset),.codemasters(codies),.turbo(turbo),.japan(japan),.stall(stall),.page_mask(mask),.pad(pad),.a(a),.dout(d),
    .rom_addr(ra),.rom_q(rom_now),.ram_wr(rw),.ram_q(ram[a[12:0]]),.cart_sel(cs),.cart_wr(cw),
    .cart_addr(ca),.cart_q(bat[ca]),.pix(pix),.x(x),.y(y),.tall(tall),.index(index),

@@ -112,6 +112,12 @@ I also asked for a way to turn the bezel off. After everything we went through t
 
 1.5 has only been tried in simulation as I write this. You know how that goes.
 
+## Four megabytes of hedgehog
+
+Next I tried Sonic Pocket Adventure, a fan game. It's 4 MB. For scale, Sonic's first Game Gear outing was a quarter of one.
+
+EverGear's list of sizes stopped at 1 MB. The FPGA side could count to four all along. The menu just never offered it. So 1.6 is mostly two extra numbers, which is the best kind of new version.
+
 ## Who did what?
 
 I asked Claude to build most of this, on top of what ChatGPT and Codex had helped me build for EverBoy. That covers the code, FPGA logic, tests, drawings and the first draft of this diary. I tested on the real console, sent the videos, made the decisions and said "no" to a bezel.

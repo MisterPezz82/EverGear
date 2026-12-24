@@ -1,6 +1,6 @@
-# Playing EverGear 1.5
+# Playing EverGear 1.6
 
-[Home](../README.md) · [Download the SD package](https://github.com/MisterPezz82/EverGear/releases/download/v1.5/EverGear-1.5.zip)
+[Home](../README.md) · [Download the SD package](https://github.com/MisterPezz82/EverGear/releases/download/v1.6/EverGear-1.6.zip)
 
 ## First run
 
@@ -62,7 +62,7 @@ Decide on names before you start saving. I haven't tested whether a renamed game
 
 You get about two seconds. Press **B** to switch Turbo, or do nothing and the game starts by itself.
 
-Press **C** and it waits for you instead. **Left** and **Right** change the game size, **C** changes the cartridge type, **A** changes the region, **Up** turns the bezel off or on, **B** still switches Turbo and **Start** plays. Most games never need this. Nothing is remembered, so choose again next time you load.
+Press **C** and it waits for you instead. **Left** and **Right** change the game size, **C** changes the cartridge type, **A** changes the region, **Up** turns the bezel off or on, **B** still switches Turbo and **Start** plays. Sizes go from 32 KB to 4096 KB. Most games never need this, but one over 1 MB usually will: EverGear only recognises Sonic Pocket Adventure at that size. Nothing is remembered, so choose again next time you load.
 
 **Turbo** runs the Game Gear's processor one and a half times as fast, as MiSTer's Z80 Speed option does. It helps games that slow down when they're busy, and it removed Sonic's slowdown on my console. Some games may misbehave, so it's off unless you ask.
 
@@ -89,7 +89,7 @@ Press **C** while a game loads, then **Up**. The bezel goes and leaves the game 
 
 ## Saves
 
-Use the game's own save feature. There are no save states. Saving worked in console testing on 0.8. The save code hasn't changed since 1.1, but loading an older save in 1.5 hasn't been tested, so back up `MEGA/gamedata` first. Before trusting a long game, save, load another game, turn the console off and check your save came back. Games that keep saves on an EEPROM chip are not supported.
+Use the game's own save feature. There are no save states. Saving worked in console testing on 0.8. The save code hasn't changed since 1.1, but loading an older save in 1.6 hasn't been tested, so back up `MEGA/gamedata` first. Before trusting a long game, save, load another game, turn the console off and check your save came back. Games that keep saves on an EEPROM chip are not supported.
 
 ## Troubleshooting
 
@@ -98,6 +98,7 @@ Use the game's own save feature. There are no save states. Saving worked in cons
 | Full-size picture, wrong colours, no EverGear loading screen | The file is still `.gg`, so the EverDrive ran it itself. Rename it to `.egg` |
 | File not recognised | Check for OS 4.08 or later, and for an accidental `MEGA/MEGA` folder |
 | Garbled graphics in one game | Press C while it loads and try another size. Please report the game and the size that worked |
+| Blank screen in a game over 1 MB | Press C while it loads, then Left or Right to pick 2048 or 4096. Games over 4 MB won't work |
 | Wrong title or language | Press C while it loads, then A to change the region. Not every game has more than one |
 | Solid red | `app.md` and `mapper.rbf` don't match. Copy both again |
 | Solid magenta | The settings weren't accepted, or the launcher crashed. Try again, then report it |
