@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Self-authored Game Gear test program. No commercial data."""
 import sys
-FADE=len(sys.argv)>3   # the background colour changes down the picture, for 32 pictures of every 64
+FADE=len(sys.argv)>3 and sys.argv[3]=='fade'; SWAP=len(sys.argv)>3 and sys.argv[3]=='swap'
+#  # the background colour changes down the picture, for 32 pictures of every 64
 c=bytearray(b'\xf3\x31\xf0\xdf\xc3\x80\x00'); c+=bytes(0x80-len(c)); lab={}; fix=[]
 def b(*v): c.extend(v)
 def L(n): lab[n]=len(c)
@@ -20,6 +21,12 @@ addr(0xc000); block('pal',64)
 addr(0x81e0)
 for v in (0x8e,0x0f,0x90): b(0x3e,v,0xd3,0x7f)                 # one PSG tone
 L('loop')
+if SWAP:                                                       # wait for a line in the border, write seven entries, and again further down
+    b(0x3a,0x00,0xc0,0xe6,0x20); jr(0x28,'noswap')
+    for line,src in((66,'sw1'),(112,'sw0')):
+        k=f'w{line}'; L(k); b(0xdb,0x7e,0xfe,line); jr(0x20,k)
+        addr(0xc006); ld(0x21,src); b(0x01,0xbe,14,0xed,0xb3)  # otir
+    L('noswap')
 if FADE:
     b(0xdb,0x7e,0xe6,0xf0,0x47,0x3a,0x00,0xc0,0xe6,0x20); jr(0x20,'on'); b(0x06,0); L('on'); addr(0xc000); b(0x78,0xd3,0xbe,0x3e,0x0f,0xd3,0xbe)
 b(0xdb,0xbf,0xb7); jr(0x28,'loop'); b(0xfa); fix.append((len(c),'vb',1)); b(0,0); jr(0x18,'loop')
@@ -40,6 +47,12 @@ for y in range(28):
 L('spry'); b(*[40+12*i for i in range(8)],0xd0)
 L('sprx')
 for i in range(8): b(60+15*i,33+i%4)
+L('sw1')
+for i in range(3,10): b((i*5&15)<<4|(15-i),i)
+L('sw0')
+for i in range(3,10):
+    r,g,bl=(i*3)&15,(i*7+2)&15,(15-i)&15
+    b(0x0f if i==3 else g<<4|r,0 if i==3 else bl)
 L('pal')
 for i in range(32):
     r,g,bl=(i*3)&15,(i*7+2)&15,(15-i)&15; 

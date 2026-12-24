@@ -13,6 +13,7 @@ typedef unsigned long u32;
 #define BANDS 0x5e0         /* 18 tiles behind the picture, one for each row of it, at bc00 */
 #define OVERLAYS (CART(6)&0x7f)
 #define FADING (CART(6)&0x100)
+#define SWAPPING (CART(6)&0x200)  /* the game swaps colours partway down, so palette line 2 is part of the picture */
 #define TEXT 0x4000         /* palette line 2 */
 #define ROM 0x8000UL        /* the game follows this 32 KiB launcher */
 #include "splash.h"
@@ -29,14 +30,34 @@ typedef unsigned long u32;
 #define BEZEL 408
 
 static u32 vram(u16 a) { return 0x40000000UL|((u32)(a&0x3fff)<<16)|(a>>14); }
-static u16 line(void) { return REG(0xc00008)>>8; }
+/* A reading taken just as the counter moves can be wrong. With 1.4 that switched the display off 2, 4 or 6 lines early in
+   about one refresh in 50 on a console, and the bottom of the bezel flickered. So two readings in a row must agree. */
+static u16 glance(void) { return REG(0xc00008)>>8; }     /* unconfirmed */
+static u16 line(void) {
+    u16 a=glance(),b;
+    while((b=glance())!=a) a=b;
+    return a;
+}
 /* Display on as line y begins. The chip fetches the first columns of a line just before it, about 77 cycles after
    the line counter moves. Switched on later than that, it shows stray dots at the left (seen on a console with 1.0,
-   which took 66 to 130). This takes about 20 to 40. */
-static void switch_on(u8 y) {
+   which took 66 to 130). This takes about 20 to 40.
+   Call it only once the line before has been confirmed. The next change is then the right one, so even a wrong
+   reading taken during it comes at the right time, and one reading is enough. */
+static void at_next(u8 y,u16 v) {
     __asm__ volatile("1: cmp.b (%0),%1; bhi.s 1b; move.w %2,(%3)"
-        :: "a"(0xc00008),"d"(y),"d"((u16)0x8154),"a"(0xc00004) : "cc","memory");
+        :: "a"(0xc00008),"d"(y),"d"(v),"a"(0xc00004) : "cc","memory");
 }
+/* The same at the next change, whichever line it is. Everything is loaded first, so the change can't slip through between
+   the check and the wait. If it has already come, start again from the new line. */
+static void at_change(u16 v) {
+    u8 y,ok;
+    do {
+        y=line();
+        __asm__ volatile("moveq #0,%0; cmp.b (%1),%2; bne.s 2f; 1: cmp.b (%1),%2; beq.s 1b; move.w %3,(%4); moveq #1,%0; 2:"
+            : "=&d"(ok) : "a"(0xc00008),"d"(y),"d"(v),"a"(0xc00004) : "cc","memory");
+    } while(!ok);
+}
+static void at_line(u8 y,u16 v) { while(line()<y-1) {} at_next(y,v); }
 static void vblank(void) { while(line()>=224){} while(line()<224){} }
 static void text(u16 x,u16 y,const char *s) {
     CTRL=vram(0xe000+((y+5)*32+x+6)*2);          /* cells inside the window, 20 by 18 */
@@ -98,6 +119,8 @@ static void turbo_button(void) {
 }
 static void frames(u16 n) { for(;n;n--) { vblank(); turbo_button(); if(poll()&0x20) held=1; if(linger) linger--; } }
 static void draw_bezel(void);
+static void draw_map(void);
+static u16 plain;                                    /* no bezel, just black round the picture */
 SMALL static void draw_splash(void) {
     CTRL=vram(FONT*32);
     for(u16 c=0;c<128;c++) for(u16 r=0;r<8;r++) {
@@ -122,11 +145,12 @@ SMALL static void show_region(u16 region) {
     text(10,region?11:12,japan(region)?"JAPAN":"OVERSEAS");
     if(!region) text(10,11,"AUTO");
 }
+static void show_bezel(void) { text(1,10,"UP BEZEL"); text(10,10,plain?"OFF":"ON "); }
 SMALL static u16 setup(void) {
     static const u8 roll[4]={0,1,0,2};
     u16 size=detect_size(),code=codemasters(),region=0;
     fade(0); draw_bezel(); draw_splash(); draw_turbo();
-    show(size,code); text(17,0,"1.3");
+    show(size,code); text(17,0,"1.5");
     u8 made=rom8(0x7fff)>>4;
     u16 sms=sega_header() && (made==3 || made==4);
     text(1,17,sms?"MASTER SYSTEM GAME":"  C MORE OPTIONS  ");
@@ -147,7 +171,7 @@ SMALL static u16 setup(void) {
     if(held) {
         text(0,16,"<"); text(19,16,">"); text(1,17,"C TYPE  START PLAY");
         CTRL=vram(0xf800); DATA=0;                   /* no egg: its track makes way for the region */
-        text(0,12," "); text(19,12," "); show_region(region);
+        text(0,12," "); text(19,12," "); show_region(region); show_bezel();
         u8 old=255; u16 a_old=1;
         for(;;) {
             vblank(); turbo_button();
@@ -157,6 +181,7 @@ SMALL static u16 setup(void) {
             a_old=a;
             if(edge&8) size=size==5?0:size+1;
             if(edge&4) size=size?size-1:5;
+            if(edge&3) { plain^=1; draw_map(); show_bezel(); }
             if(edge&0x20) code^=1;
             if(edge&0x2c) show(size,code);
             if(edge&0x80) break;
@@ -188,7 +213,7 @@ static inline void run_dma(const struct dma *d,u16 n) {
 /* One refresh, in console lines of 0-261. Sending costs a line per 167 bytes with the display off and
    per 16 bytes with it on. The most a picture can take is 14,634 bytes: 360 tiles, 48 overlay tiles,
    the map, colours and sprites. A changing background adds 18 tiles and 14 colours, but then there are at most
-   30 overlay tiles, so that comes to less.
+   30 overlay tiles, so that comes to less. A colour swap adds 14 colours, 28 bytes, to the most.
      199  the display goes off, the backdrop becomes the shell colour, tiles 0-61 go
      213  the backdrop becomes black, tiles 62-176 go
      236  the colours go, inside vertical sync, where their dots can't be seen
@@ -216,15 +241,15 @@ static void build_list(void) {
 }
 /* One refresh from line 199 to the last late tile. Returns whether there was a new picture. */
 static u16 refresh(void) {
-    u16 y,fading=0;
-    while((y=line())<END) if(y<END-2) service_pad();
+    u16 y,fading=0,more=0;
+    while(line()<END-4) service_pad();                 /* reading the pad can take over two lines */
+    at_line(END,0x8114);
     CART(10)=1;                                      /* the handheld times itself by this */
-    VREG=0x8114;
     u16 fresh=CART(7)&1;
     if(fresh) {
         u16 n=OVERLAYS,t=n?n*16:16,s=n?n*4:4;
-        fading=FADING;
-        list[3].len_lo=0x9300|(fading?15:1); list[3].src_lo=0x9500|(fading?0x21:0);
+        fading=FADING; more=fading|SWAPPING;
+        list[3].len_lo=0x9300|(more?15:1); list[3].src_lo=0x9500|(more?0x21:0);
         list[5].len_hi=0x9400|(t>>8); list[5].len_lo=0x9300|(t&255);
         list[7].len_hi=0x9400|(s>>8); list[7].len_lo=0x9300|(s&255);
         run_dma(list,1);
@@ -232,7 +257,7 @@ static u16 refresh(void) {
     do y=line(); while(y>=TOP && y<EDGE);       /* the counter can step back a line */
     if(fresh) run_dma(list+1,fading?8:7);                /* colours land in vertical sync */
     do y=line(); while(y<1 || y>=END);          /* 0 can step back to 255, which would end the next wait */
-    switch_on(TOP);
+    at_line(TOP,0x8154);
     if(fresh) for(u16 i=9;i<12;i++) { service_pad(); run_dma(list+i,1); }
     return fresh;
 }
@@ -245,11 +270,14 @@ static u16 top,bottom,on,open,timed;
 #define EARLY 99
 static void show_now(void) {
     if(!open) return;
-    switch_on(line()+1); on=1;
+    at_change(0x8154); on=1;
 }
 static void hide(void) { VREG=0x8114; on=0; }
+/* This runs often, and the copy has little time to spare. So a reading is confirmed only if it calls for something. */
 static void check(void) {
-    u16 y=line();
+    u16 y=glance();
+    if((y>=EARLY && y<EARLY+40)==timed && (on || y<top || y>=bottom)) return;
+    y=line();
     if(y<EARLY || y>=EARLY+40) timed=0; else if(!timed) { CART(10)=1; timed=1; }
     if(!on && y>=top && y<bottom) show_now();
 }
@@ -259,16 +287,16 @@ static void colours(void) {
     const volatile u32 *s=(const volatile u32 *)(PIXELS+0x1f00*2);
     CTRL=0xc0000000; for(u16 i=0;i<16;i++) *(volatile u32 *)0xc00000=s[i];
     CTRL=0xc0420000;
-    if(FADING) { const volatile u16 *q=(const volatile u16 *)(PIXELS+0x1f21*2); for(u16 i=0;i<15;i++) DATA=q[i]; }
+    if(FADING|SWAPPING) { const volatile u16 *q=(const volatile u16 *)(PIXELS+0x1f21*2); for(u16 i=0;i<15;i++) DATA=q[i]; }
     else DATA=REG(PIXELS+0x1f00*2);
     coloured=1;
 }
-static void put(u32 cmd,u32 from,u16 longs) {
+static inline __attribute__((always_inline)) void put(u32 cmd,u32 from,u16 longs) {
     const volatile u32 *s=(const volatile u32 *)(PIXELS+from*2);
     CTRL=cmd;
     for(u16 n=longs>>3;n;n--) __asm__ volatile(".rept 8\n\tmove.l (%0)+,(%1)\n\t.endr" : "+a"(s) : "a"(0xc00000) : "memory");
     for(u16 n=longs&7;n;n--) *(volatile u32 *)0xc00000=*s++;
-    if(!coloured) { u16 y=line(); if(y>=232 && y<242) colours(); }
+    if(!coloured) { u16 y=glance(); if(y>=232 && y<242 && (y=line())>=232 && y<242) colours(); }
     check();
 }
 static void copy_cpu(void) {
@@ -291,6 +319,13 @@ static u16 verify(void) {
     for(u16 i=0;i<20;i++) if(DATA!=*s++) return 0;
     return 1;
 }
+SMALL static void draw_map(void) {
+    const u16 *m=bezel_map; u16 x=0,y=3,n;
+    while((n=*m++)) {
+        u16 v=*m++; v=v==0xffff?TEXT|(BANDS+y-5):0xe000|((plain?0:v)+BEZEL);
+        for(;n;n--) { CTRL=vram(0xc000+(y*32+x)*2); DATA=v; if(++x==32) { x=0; y++; } }
+    }
+}
 SMALL static void draw_bezel(void) {
     CTRL=vram(BEZEL*32);
     for(u16 i=0;i<BEZEL_TILES*8;i++) *(volatile u32 *)0xc00000=bezel_tiles[i];
@@ -299,17 +334,13 @@ SMALL static void draw_bezel(void) {
     for(u16 i=0;i<1024;i++) DATA=FONT;            /* clear outside the picture */
     CTRL=vram(0xc000);
     for(u16 i=0;i<1024;i++) DATA=0xe000|BEZEL;   /* tile 0 is solid black */
-    const u16 *m=bezel_map; u16 x=0,y=3,n;
-    while((n=*m++)) {
-        u16 v=*m++; v=v==0xffff?TEXT|(BANDS+y-5):0xe000|(v+BEZEL);
-        for(;n;n--) { CTRL=vram(0xc000+(y*32+x)*2); DATA=v; if(++x==32) { x=0; y++; } }
-    }
+    draw_map();
     CTRL=0xc0600000;
     for(u16 i=0;i<16;i++) DATA=bezel_pal[i];
     CTRL=vram(0xf800); DATA=0; DATA=0; DATA=0; DATA=0;
 }
 void main(void) {
-    if(CART(0)!=0x4747 || CART(1)!=10) fail(0x00e);   /* red: wrong mapper */
+    if(CART(0)!=0x4747 || CART(1)!=11) fail(0x00e);   /* red: wrong mapper */
     VREG=0x8104; VREG=0x8731;
     if(!setup()) fail(0xe0e);                        /* magenta: no readback */
     u16 cpu=~phase(0)&0x10; phase(0x40);             /* hold A: no block copies */
@@ -330,7 +361,7 @@ void main(void) {
         CART(9)=1;
         for(;;) if(refresh()) CART(9)=1;
     }
-    top=32; bottom=181;
+    top=31; bottom=181;
     while(!(CART(7)&1)) {}
     while(line()!=bottom) {}
     hide(); CART(9)=1;

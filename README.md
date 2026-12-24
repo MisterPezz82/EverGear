@@ -1,8 +1,8 @@
-# EverGear 1.3
+# EverGear 1.5
 
 **Play Game Gear games straight from the Mega EverDrive Pro menu on your Mega Drive or Genesis.** Copy your own games onto the SD card, let a small script rename them, and open one from the menu. No 32X, no BIOS and no six AA batteries.
 
-**[Download EverGear 1.3 for SD card](https://github.com/MisterPezz82/EverGear/releases/download/v1.3/EverGear-1.3.zip)** · [Setup & controls](docs/PLAY.md) · [Pezz's diary](docs/DIARY.md) · [Build guide](docs/BUILD.md) · [Credits](CREDITS.md)
+**[Download EverGear 1.5 for SD card](https://github.com/MisterPezz82/EverGear/releases/download/v1.5/EverGear-1.5.zip)** · [Setup & controls](docs/PLAY.md) · [Pezz's diary](docs/DIARY.md) · [Build guide](docs/BUILD.md) · [Credits](CREDITS.md)
 
 The Mega Drive already contains most of a Master System, and the Master System is nearly a Game Gear. So this should have been easy. I'd like that sentence kept as evidence.
 
@@ -22,6 +22,56 @@ Some Game Gear games slow down when things get busy. **Press B while a game load
 
 On my console it got rid of Sonic's slowdown. That's a 1991 hedgehog finally going as fast as the box said he would. It's off unless you ask, because some games may not enjoy it, and you choose again each time you load.
 
+## New in 1.5: seven games get their colours back
+
+Some games swap a whole set of colours partway down the screen. Sonic Blast's title uses one set for the logo, another for Sonic and Knuckles and a third for the bottom. 1.3 could only follow one changing colour, so Sonic and Knuckles could come out cream.
+
+1.5 follows up to three sets in one picture. Here are the seven games we found it fixes, with the original's colours on the left:
+
+**Sonic Blast.** The title screen.
+
+![Sonic Blast: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](docs/screens/fix-sonic-blast.png)
+
+**G Sonic.** The same game with the region set to Japan.
+
+![G Sonic: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](docs/screens/fix-g-sonic.png)
+
+**James Pond 3.** Most of the scenery was black.
+
+![James Pond 3: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](docs/screens/fix-james-pond-3.png)
+
+**Man Overboard!.** The top half was too dark.
+
+![Man Overboard!: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](docs/screens/fix-man-overboard.png)
+
+**Sonic Triple Trouble.** Wrong whenever the water line is on screen.
+
+![Sonic Triple Trouble: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](docs/screens/fix-triple-trouble.png)
+
+**Sonic & Tails 2.** The same, at the water line.
+
+![Sonic & Tails 2: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](docs/screens/fix-sonic-tails-2.png)
+
+**NBA Jam.** Text on the initials screen.
+
+![NBA Jam: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](docs/screens/fix-nba-jam.png)
+
+**F1 World Championship Edition.** The highlighted menu line.
+
+![F1 World Championship Edition: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](docs/screens/fix-f1.png)
+
+These are simulation pictures, not photos. [How they were made](docs/GALLERY.md#the-15-colour-fixes). A few pixels still differ. We found the games by checking 486 in an emulator that pressed buttons blindly for the first few minutes, so later levels could hold more.
+
+## Also new: bezel off
+
+If you'd rather have just the game, press **C** while it loads, then **Up**. The bezel goes and leaves black around the picture. It comes back next time you load.
+
+| Bezel on | Bezel off |
+|:--:|:--:|
+| ![Sonic inside the EverGear bezel](docs/screens/sonic.png) | ![The same Sonic picture with black around it](docs/screens/sonic-bezel-off.png) |
+
+**What's been tested:** the colour fix came first in 1.4, which never came out. On my console it "seems to work" on Sonic Blast, but the bottom of the bezel flickered. 1.5 is meant to cure that. The flicker fix and the bezel switch have only run in simulation so far. If 1.5 gives you trouble, [1.3 is still here](https://github.com/MisterPezz82/EverGear/releases/tag/v1.3).
+
 ## New in 1.3: the sky's the right colour
 
 Power Strike II fades its title sky from black to blue by changing one colour again and again while the picture is being drawn. EverGear kept one set of colours per picture, so it came out plain blue. Now it keeps up.
@@ -30,7 +80,7 @@ Power Strike II fades its title sky from black to blue by changing one colour ag
 
 That's a single frame in simulation. The game swaps between two sets of bands every frame, which should blend into a smoother fade on a telly.
 
-Out of 486 games checked, 19 change colours like this. EverGear follows one changing colour at a time, so games that change several at once are only partly fixed. One banner on Sonic Blast's title is still wrong.
+Out of 486 games checked, 19 steadily change colours down the picture. 1.3 followed one changing colour at a time, and 1.5 handles whole sets.
 
 ## New since 1.1: where are you from?
 
@@ -42,14 +92,14 @@ Up to 1.1, EverGear told every game it was an overseas Game Gear. Someone in Jap
 
 That's the same game file twice, in simulation. **Auto** follows your Mega Drive. To choose for yourself, press **C** while a game loads, then **A**. Plenty of games never ask.
 
-**1.3 is "working great" on my console.** Setting the region to Japan changed Power Strike II to GG Aleste II there, and the title sky fades from black to blue. Auto on a Japanese console has only been tested in simulation so far. If 1.3 gives you trouble, [1.1 is still here](https://github.com/MisterPezz82/EverGear/releases/tag/v1.1).
+**1.3 is "working great" on my console.** Setting the region to Japan changed Power Strike II to GG Aleste II there, and the title sky fades from black to blue. Auto on a Japanese console has only been tested in simulation so far.
 
 ## From download to sofa
 
 1. Back up your SD card, especially `MEGA/gamedata`.
-2. Extract **EverGear-1.3.zip**. Merge its `MEGA` folder into the root of the SD card and keep the existing system files. You should end up with `MEGA/edapp/egg/app.md`, `mapper.rbf` and `config.txt` side by side.
+2. Extract **EverGear-1.5.zip**. Merge its `MEGA` folder into the root of the SD card and keep the existing system files. You should end up with `MEGA/edapp/egg/app.md`, `mapper.rbf` and `config.txt` side by side.
 3. Copy unzipped `.gg` games to a normal games folder. Drag that folder onto **Rename gg to egg.bat**. It goes through every subfolder too, tells you how many it found and asks before touching anything.
-4. Open the **game** in the EverDrive menu. **B** is button 1, **C** is button 2, **Start** is Start. While it loads, press **B** for Turbo or **C** for more options, including the region.
+4. Open the **game** in the EverDrive menu. **B** is button 1, **C** is button 2, **Start** is Start. While it loads, press **B** for Turbo or **C** for more options, including the region and the bezel.
 
 You need EverDrive OS 4.08 or later and a console running at **60 Hz**. PAL 50 Hz is untested.
 
@@ -69,7 +119,9 @@ An extension the firmware doesn't claim gets passed on to us. So: `.egg`. The fi
 | In-game saving | Worked on 0.8 |
 | EverGear 1.0, never released | Sonic ran. Grey lines at the bottom ran too wide and dots flickered at the top left. "Everything else is brilliant" |
 | EverGear 1.1 | Tested on my console before release. "We are good to go" |
-| EverGear 1.3, this one | "Working great". Setting the region to Japan brings up GG Aleste II, and its title sky "looked great" |
+| EverGear 1.4, never released | Sonic Blast's colour fix "seems to work". The bottom of the bezel flickered, in Sonic the Hedgehog too |
+| EverGear 1.5, this one | Not tried yet. Simulation only |
+| EverGear 1.3 | "Working great". Setting the region to Japan brings up GG Aleste II, and its title sky "looked great" |
 
 That's a short list because it's an honest one. Everything else is simulation: six games run through the FPGA design on a PC, and the size check tried against 1,056 games. That's a size check, not a 1,056-game compatibility list. Check your saves before trusting a long playthrough.
 

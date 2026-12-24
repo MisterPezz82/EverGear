@@ -1,6 +1,6 @@
-# Playing EverGear 1.3
+# Playing EverGear 1.5
 
-[Home](../README.md) · [Download the SD package](https://github.com/MisterPezz82/EverGear/releases/download/v1.3/EverGear-1.3.zip)
+[Home](../README.md) · [Download the SD package](https://github.com/MisterPezz82/EverGear/releases/download/v1.5/EverGear-1.5.zip)
 
 ## First run
 
@@ -51,6 +51,7 @@ Decide on names before you start saving. I haven't tested whether a renamed game
 | B while a game loads | Turbo on or off |
 | C while a game loads | More options |
 | A on the options screen | Region: Auto, Japan or Overseas |
+| Up on the options screen | Bezel on or off |
 | Hold A as the loading screen fades | Slower picture copying. Only for a corrupt picture |
 
 ## The loading screen
@@ -61,7 +62,7 @@ Decide on names before you start saving. I haven't tested whether a renamed game
 
 You get about two seconds. Press **B** to switch Turbo, or do nothing and the game starts by itself.
 
-Press **C** and it waits for you instead. **Left** and **Right** change the game size, **C** changes the cartridge type, **A** changes the region, **B** still switches Turbo and **Start** plays. Most games never need this. Nothing is remembered, so choose again next time you load.
+Press **C** and it waits for you instead. **Left** and **Right** change the game size, **C** changes the cartridge type, **A** changes the region, **Up** turns the bezel off or on, **B** still switches Turbo and **Start** plays. Most games never need this. Nothing is remembered, so choose again next time you load.
 
 **Turbo** runs the Game Gear's processor one and a half times as fast, as MiSTer's Z80 Speed option does. It helps games that slow down when they're busy, and it removed Sonic's slowdown on my console. Some games may misbehave, so it's off unless you ask.
 
@@ -78,9 +79,17 @@ Some games change their title or language depending on where the Game Gear was s
 
 Choosing Japan works on my console. Auto on a Japanese console has only been tested by making the simulator pretend to be one, so if you have the real thing, please tell me.
 
+## Bezel
+
+| On | Off |
+|:--:|:--:|
+| ![Options screen inside the bezel](screens/options-auto.png) | ![Options screen with black around it](screens/options-bezel-off.png) |
+
+Press **C** while a game loads, then **Up**. The bezel goes and leaves the game with black around it. The picture stays the same size. Press **Up** again to bring it back. It's on every time you load a game. This has only been tested in simulation so far.
+
 ## Saves
 
-Use the game's own save feature. There are no save states. Saving worked in console testing on 0.8. The save code hasn't changed since 1.1, but loading a 1.1 save in 1.3 hasn't been tested, so back up `MEGA/gamedata` first. Before trusting a long game, save, load another game, turn the console off and check your save came back. Games that keep saves on an EEPROM chip are not supported.
+Use the game's own save feature. There are no save states. Saving worked in console testing on 0.8. The save code hasn't changed since 1.1, but loading an older save in 1.5 hasn't been tested, so back up `MEGA/gamedata` first. Before trusting a long game, save, load another game, turn the console off and check your save came back. Games that keep saves on an EEPROM chip are not supported.
 
 ## Troubleshooting
 
@@ -96,6 +105,6 @@ Use the game's own save feature. There are no save states. Saving worked in cons
 
 Not supported: Master System games in `.gg` clothing, the link cable and EEPROM saves.
 
-Some games change colours partway down the screen. EverGear follows one changing colour at a time, which is new in 1.3. It works on my console for the GG Aleste II title. The other games have only been tried in simulation, or not at all. James Pond 3, Man Overboard!, Championship Hockey, NBA Jam and Sonic Blast's title screen change several at once, so parts of the picture can still be the wrong colour. Jurassic Park's change isn't followed at all.
+Some games change colours partway down the screen. EverGear follows one colour that keeps changing, or up to three whole sets of colours in one picture. On my console that works for the GG Aleste II title, and it "seems to work" on Sonic Blast. The other games have only been tried in simulation, or not at all. Rise of the Robots and Mickey's Ultimate Challenge change colours more often than EverGear can follow, so parts of the picture can still be wrong. Jurassic Park and Championship Hockey should be followed now, but I haven't compared their pictures.
 
 To uninstall, run **Rename egg to gg.bat** on your games and delete `MEGA/edapp/egg`.

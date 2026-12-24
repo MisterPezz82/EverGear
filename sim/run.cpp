@@ -23,14 +23,15 @@ int main(int argc,char**argv){
     long start=(long)at+rand()%820; while(n<start)tick(); at+=refresh_clocks; refresh++;
     t.sync=1;tick();t.sync=0; int past=(t.line>=469?t.line-250:t.line)-171; if(refresh>1||!shift){lo=std::min<long>(lo,past);hi=std::max<long>(hi,past);}
     if(!t.ready){empty++;if(empty>5)break;continue;}
-    held=last; {auto truth=lt; bool b=t.bands; FILE*o=seen>=want-keep?dump:nullptr;
-     if(b){c.run_bands(rd,held,truth,t.overlays,nullptr); if(o){c.index_check=false;c.run(rd,held,t.overlays,nullptr,o,nullptr,nullptr,true);c.index_check=true;}}
+    held=last; {auto truth=lt; bool b=t.bands,sp=t.swaps; int fl=(b?256:0)|(sp?512:0); FILE*o=seen>=want-keep?dump:nullptr;
+     if(b){c.run_bands(rd,held,truth,t.overlays,nullptr); if(o){c.index_check=false;c.run(rd,held,t.overlays,nullptr,o,nullptr,nullptr,fl);c.index_check=true;}}
+     else if(sp){c.run_swaps(rd,held,truth,t.overlays,false); if(o){c.index_check=false;c.run(rd,held,t.overlays,nullptr,o,nullptr,nullptr,fl);c.index_check=true;}}
      else c.run(rd,held,t.overlays,nullptr,o);}
     if(seen==want-1){FILE*o=fopen("frame.txt","w");for(int i=0;i<32;i++)fprintf(o,"%d ",rd(0x1f00+i));fprintf(o,"\n");for(int v:held)fprintf(o,"%d ",v);fclose(o);}
     while(n<start+218*line)tick();
     t.ack=1;tick();t.ack=0;tick();seen++;
   }
   if(dump)fclose(dump);
-  printf("console clock %+.0f ppm, first sync %+ld lines: picture ready %ld to %ld lines past target, refreshes %ld shown %d empty %ld dropped %d exact %ld near %ld (%ld off colour) bad %ld overlays %d audio %d..%d; line colours: pictures %ld exact %ld near %ld\n",ppm,shift,lo,hi,refresh,seen,empty,t.dropped,c.exact,c.near,c.off,c.bad,c.most,amin,amax,c.faded,c.fexact,c.fnear);
+  printf("console clock %+.0f ppm, first sync %+ld lines: picture ready %ld to %ld lines past target, refreshes %ld shown %d empty %ld dropped %d exact %ld near %ld (%ld off colour) bad %ld overlays %d audio %d..%d; line colours: pictures %ld exact %ld near %ld; swaps: pictures %ld exact %ld near %ld\n",ppm,shift,lo,hi,refresh,seen,empty,t.dropped,c.exact,c.near,c.off,c.bad,c.most,amin,amax,c.faded,c.fexact,c.fnear,c.swapped,c.sexact,c.snear);
   return !(seen==want&&!c.bad&&!t.dropped&&!empty&&amax>amin);
 }

@@ -1,5 +1,5 @@
 module tbg(input clk,reset,codies,input [7:0] mask,input [7:0] pad,input [13:0] address,input ack,output [15:0] data,
-  output ready,output [6:0] overlays,output bands,output [15:0] frames,dropped,output [15:0] a,output signed [15:0] left,
+  output ready,output [6:0] overlays,output bands,output swaps,output [15:0] frames,dropped,output [15:0] a,output signed [15:0] left,
   output pal_wr,output [4:0] pal_a,output [11:0] pal_d,output probe,output [4:0] probe_index);
   reg [7:0] rom[0:1048575],ram[0:8191],bat[0:32767];
   integer f,n; string name;
@@ -48,6 +48,10 @@ module tbg(input clk,reset,codies,input [7:0] mask,input [7:0] pad,input [13:0] 
    .cart_addr(ca),.cart_q(bat[ca]),.pix(pix),.x(x),.y(y),.tall(tall),.index(index),
    .pal_wr(pw),.pal_a(pa),.pal_d(pd),.left(left),.right(right));
   gg_frame capture(.clk(clk),.reset(reset),.pix(pix),.x(x),.y(y),.tall(tall),.index(index),
-   .pal_wr(pw),.pal_a(pa),.pal_d(pd),.release_buf(ack),.address(address),.data(data),.overlays(overlays),.bands(bands),
+   .pal_wr(pw),.pal_a(pa),.pal_d(pd),.release_buf(ack),.address(address),.data(data),.overlays(overlays),.bands(bands),.swaps(swaps),
    .ready(ready),.frames(frames),.dropped(dropped));
+  // +events=N prints each change of colour partway down a picture from picture N on.
+  integer evf=999999; initial void'($value$plusargs("events=%d",evf));
+  always @(posedge clk) if(capture.wr2 && !capture.wr3 && capture.changing && !capture.walking && capture.sq!=capture.matched && frames>=evf)
+    $display("event %0d line %0d x %0d entry %0d %03x>%03x swap %0d more %0d zone %0d",frames,capture.py,x,capture.wa2,capture.sq,capture.matched,capture.sw,capture.more,capture.kc);
 `include "usage.svh"

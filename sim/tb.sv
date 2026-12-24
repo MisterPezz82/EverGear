@@ -1,5 +1,5 @@
 module tb(input clk,reset,clear,sync,input [7:0] pad,input [13:0] address,input ack,output [15:0] data,
-  output ready,output [6:0] overlays,output bands,output [15:0] frames,dropped,output [15:0] a,output signed [15:0] left,
+  output ready,output [6:0] overlays,output bands,output swaps,output [15:0] frames,dropped,output [15:0] a,output signed [15:0] left,
   output probe,stall,output [8:0] line,output [4:0] probe_index,output pal_wr,output [4:0] pal_a,output [11:0] pal_d);
   assign pal_wr=pw; assign pal_a=pa; assign pal_d=pd;
   reg [7:0] rom[0:65535],ram[0:8191];
@@ -20,6 +20,6 @@ module tb(input clk,reset,clear,sync,input [7:0] pad,input [13:0] address,input 
    .cart_addr(ca),.cart_q(8'hff),.pix(pix),.x(x),.y(y),.tall(tall),.index(index),
    .pal_wr(pw),.pal_a(pa),.pal_d(pd),.left(left),.right(right));
   gg_frame capture(.clk(clk),.reset(reset),.pix(pix),.x(x),.y(y),.tall(tall),.index(index),
-   .pal_wr(pw),.pal_a(pa),.pal_d(pd),.release_buf(ack),.address(address),.data(data),.overlays(overlays),.bands(bands),
+   .pal_wr(pw),.pal_a(pa),.pal_d(pd),.release_buf(ack),.address(address),.data(data),.overlays(overlays),.bands(bands),.swaps(swaps),
    .ready(ready),.frames(frames),.dropped(dropped));
 endmodule

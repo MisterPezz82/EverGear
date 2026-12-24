@@ -177,7 +177,7 @@ module top(
     wire [7:0] zd;
     wire [21:0] rom_addr;
     wire [6:0] overlays;
-    wire ram_wr,cart_sel,cart_wr,pix,tall,pal_wr,ready,bands;
+    wire ram_wr,cart_sel,cart_wr,pix,tall,pal_wr,ready,bands,swaps;
     wire [14:0] cart_addr;
     wire [8:0] x,y;
     wire [4:0] index,pal_a;
@@ -187,12 +187,12 @@ module top(
     reg [15:0] response;
     always @* case(idx)
         0:response=16'h4747;
-        1:response=16'h000a;
+        1:response=16'h000b;
         2:response={15'd0,run};
         3:response={8'd0,pad};
         4:response={5'd0,cart};
         5:response={15'd0,pad_ready};
-        6:response={7'd0,bands,1'b0,overlays};
+        6:response={6'd0,swaps,bands,1'b0,overlays};
         7:response={15'd0,ready};
         8:response=frames;
         9:response=dropped;
@@ -241,7 +241,7 @@ module top(
         .pal_wr(pal_wr),.pal_a(pal_a),.pal_d(pal_d),.left(left),.right(right));
     gg_frame capture(.clk(pc),.reset(!live),.pix(pix),.x(x),.y(y),.tall(tall),.index(index),
         .pal_wr(pal_wr),.pal_a(pal_a),.pal_d(pal_d),.release_buf(ack),
-        .address(MD_A[14:1]),.data(pixels),.overlays(overlays),.bands(bands),.ready(ready),.frames(frames),.dropped(dropped));
+        .address(MD_A[14:1]),.data(pixels),.overlays(overlays),.bands(bands),.swaps(swaps),.ready(ready),.frames(frames),.dropped(dropped));
     assign DAC_SCLK=1'b1;
     everboy_audio dac(.clk(pc),.enabled(live),.left(left),.right(right),
         .mclk(DAC_MCLK),.lrck(DAC_LRCK),.sdin(DAC_SDIN));

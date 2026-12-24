@@ -98,6 +98,20 @@ The game does it by changing one colour over and over while the picture is still
 
 My console verdict on 1.3 was "working great". That's now officially higher than "so far so good". I set the region to Japan and it changed the name to "Astal or whatever it's called". It's called GG Aleste II. I'm very much the target audience. The sky "looked great", though.
 
+## Sonic goes cream
+
+Then somebody posted a photo of Sonic Blast's title, with Sonic and Knuckles in a tasteful cream. I'd called this "partly fixed" in 1.3. It was not a good part.
+
+That title swaps nearly all its colours twice on the way down the screen. So now EverGear follows up to three sets in one picture, and six other games came along for the ride. James Pond 3 had been playing in the dark.
+
+1.4 had all of that, and on my console the fix seemed to work. The bottom of the bezel also flickered, even in games that never needed fixing. So 1.4 joins 1.0 on the list of versions you'll never meet.
+
+The launcher switches the display off just below the bezel. To know when, it asks the Mega Drive which line the telly is on. Ask at the exact moment the number changes and you can get nonsense back. In my video it believed the nonsense about once in every fifty pictures. Now it asks twice.
+
+I also asked for a way to turn the bezel off. After everything we went through to get it.
+
+1.5 has only been tried in simulation as I write this. You know how that goes.
+
 ## Who did what?
 
 I asked Claude to build most of this, on top of what ChatGPT and Codex had helped me build for EverBoy. That covers the code, FPGA logic, tests, drawings and the first draft of this diary. I tested on the real console, sent the videos, made the decisions and said "no" to a bezel.

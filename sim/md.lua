@@ -19,7 +19,9 @@ local function safe(f) return function(...)
   return table.unpack(r,2) end end
 local function space() return manager.machine.devices[':maincpu'].spaces['program'] end
 local function now() return manager.machine.time:as_double() end
-local function vline() return space():read_u16(0xc00008)>>8 end
+local quiet,lastline,mixes,skip=false,-1,0,0
+local beam={on={999,-999},off={999,-999}}   -- when the display is really switched, in lines from the first time it came on
+local function vline() quiet=true; local v=space():read_u16(0xc00008)>>8; quiet=false; return v end
 local function step()                       -- frames finished since last time
   if not born then return end
   while now()>=born+made*PERIOD do
@@ -37,6 +39,7 @@ emu.register_frame_done(safe(function()
   taps[1]=s:install_write_tap(0xa10002,0xa10003,'th',safe(function(a,d) th=d&64 end))
   taps[2]=s:install_read_tap(0xa10002,0xa10003,'pad',safe(function(a,d)
     if menu and not run then
+      if env('UP')==1 and n>=104 and n<108 then return th~=0 and 0xfffe or 0xfff2 end
       if n<100 then return th~=0 and 0xffdf or 0xfff3 end
       if env('PLAIN')==0 and n>=110 and n<114 then return th~=0 and 0xfff7 or 0xfff3 end
       local a=env('A'); if a>0 and n>=115 and n<118 or a>1 and n>=125 and n<127 then return th~=0 and 0xffff or 0xffe3 end
@@ -48,9 +51,15 @@ emu.register_frame_done(safe(function()
     if run and press then return th~=0 and 0xffd7 or 0xffd3 end       -- C, right, Start
     return th~=0 and 0xffff or 0xfff3 end))
   taps[0]=s:install_read_tap(0xa10000,0xa10001,'version',safe(function(a,d) return env('JP')==1 and d&0xff7f or d|0x80 end))
+  -- MIX: the first reading of every line is wrong, as if taken while the counter moved. 1 mixes the bits of both
+  -- lines, 2 gives 255 and 3 gives 0.
+  if env('MIX')>0 then taps[8]=s:install_read_tap(0xc00008,0xc00009,'line',safe(function(a,d)
+    local y=d>>8; if quiet or y==lastline or y==lastline-1 then return d end -- MAME's counter can step back a line
+    local was=lastline; lastline=y; if not run or was<0 then return d end
+    skip=(skip+1)%(env('MIXN')>0 and env('MIXN') or 1); if skip>0 then return d end; mixes=mixes+1; local m=env('MIX'); return (m==1 and (was|y) or m==2 and 255 or 0)<<8|(d&255) end)) end
   taps[3]=s:install_read_tap(0x3e0000,0x3e001f,'regs',safe(function(a) step()
     local i=(a&31)//2
-    if i==0 then return 0x4747 elseif i==1 then return 10 elseif i==4 then return mode
+    if i==0 then return 0x4747 elseif i==1 then return 11 elseif i==4 then return mode
     elseif i==5 then return 1 elseif i==6 then return word(cur,0) elseif i==7 then return ready and 1 or 0 end return 0 end))
   taps[4]=s:install_write_tap(0x3e0000,0x3e001f,'cmd',safe(function(a,d) step()
     local i=(a&31)//2
@@ -89,6 +98,7 @@ emu.register_frame_done(safe(function()
       if d==0x8114 then off=true end
       if d==0x8154 then          -- 68000 cycles since MAME's line counter moved, which it does about cycle 480 of 488
         span(onpos,math.floor((now()%(3420/53693175)*7670453+8)%488)) end
+      if d==0x8154 or d==0x8114 then beam.t=beam.t or now(); span(d==0x8154 and beam.on or beam.off,((now()-beam.t)/PERIOD+0.5)%1*262-131) end
       if d==0x8114 then local y=vline(); offmin=math.min(offmin,y);offmax=math.max(offmax,y) end end end))
  end
  if n==(menu and 127 or env('TURBO')==1 and 110 or 80) then snap('start.png') end
@@ -96,6 +106,8 @@ emu.register_frame_done(safe(function()
  if start and n==start+WANT then snap('play.png')
   print('LINES '..onmin..' '..onmax..' '..offmin..' '..offmax)
   print('EDGE '..edge[1]..' '..edge[2]); print('ONPOS '..onpos[1]..' '..onpos[2]); print('BACK '..table.concat(back,' '))
+  if env('MIX')>0 then print('MIXES '..mixes) end
+  print(string.format('BEAM %.2f %.2f %.2f %.2f',beam.on[1],beam.on[2],beam.off[1],beam.off[2]))
   print('KEYS '..seen)
   print(string.format('STEP %.2f',far))
   print('SHOWN '..cur%total)

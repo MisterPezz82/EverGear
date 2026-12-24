@@ -4,11 +4,11 @@
 
 There are two kinds of picture here and they are not the same thing. Every one is labelled.
 
-## EverGear 1.3
+## EverGear 1.5
 
 ### The loading screen
 
-The real 1.3 launcher running in MAME, with a test program instead of a game. Press B while it loads and Turbo comes on.
+The real 1.5 launcher running in MAME, with a test program instead of a game. Press B while it loads and Turbo comes on.
 
 ![The egg rolls along the loading bar and the Turbo button switches on](screens/loading.gif)
 
@@ -22,9 +22,53 @@ The real 1.3 launcher running in MAME, with a test program instead of a game. Pr
 |---|---|---|
 | ![Region on Auto, showing Overseas](screens/options-auto.png) | ![Region set to Japan](screens/options-japan.png) | ![Region set to Overseas](screens/options-overseas.png) |
 
+### The bezel, off
+
+![Options screen with black around it](screens/options-bezel-off.png)
+
+![Sonic with black around the picture](screens/sonic-bezel-off.png)
+
+The options screen is the real 1.5 launcher. The Sonic picture is the simulated one below with the bezel painted out, to show what's left.
+
+### The 1.5 colour fixes
+
+Left to right: the original's colours, EverGear 1.3 and EverGear 1.5. Sonic Blast, G Sonic, James Pond 3, NBA Jam and F1 come from the whole FPGA design in simulation. Man Overboard!, Sonic Triple Trouble and Sonic & Tails 2 are scenes recorded in the MAME emulator, then put through the picture part of each version. None are photos of a console.
+
+**Sonic Blast.** The title screen.
+
+![Sonic Blast: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](screens/fix-sonic-blast.png)
+
+**G Sonic.** The same game with the region set to Japan.
+
+![G Sonic: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](screens/fix-g-sonic.png)
+
+**James Pond 3.** Most of the scenery was black.
+
+![James Pond 3: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](screens/fix-james-pond-3.png)
+
+**Man Overboard!.** The top half was too dark.
+
+![Man Overboard!: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](screens/fix-man-overboard.png)
+
+**Sonic Triple Trouble.** Wrong whenever the water line is on screen.
+
+![Sonic Triple Trouble: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](screens/fix-triple-trouble.png)
+
+**Sonic & Tails 2.** The same, at the water line.
+
+![Sonic & Tails 2: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](screens/fix-sonic-tails-2.png)
+
+**NBA Jam.** Text on the initials screen.
+
+![NBA Jam: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](screens/fix-nba-jam.png)
+
+**F1 World Championship Edition.** The highlighted menu line.
+
+![F1 World Championship Edition: Game Gear colours, EverGear 1.3 and EverGear 1.5 side by side](screens/fix-f1.png)
+
 ## Game pictures, simulated
 
-Six games were run through the whole FPGA design in Verilator on a PC, and these frames show the colours it sends to the Mega Drive. The GG Aleste II pair comes from 1.3. The rest were made with 1.0, and later versions set to Overseas gave the same pictures in every frame compared. A script then placed them in the bezel, added the black borders a television can show, and stretched them to the shape a 4:3 television gives them. They can't prove what a real console does.
+Six games were run through the whole FPGA design in Verilator on a PC, and these frames show the colours it sends to the Mega Drive. The GG Aleste II pair comes from 1.3, and 1.5 leaves pictures like these alone. The rest were made with 1.0, and later versions set to Overseas gave the same pictures in every frame compared. A script then placed them in the bezel, added the black borders a television can show, and stretched them to the shape a 4:3 television gives them. They can't prove what a real console does.
 
 | Sonic the Hedgehog | Sonic, title screen |
 |---|---|

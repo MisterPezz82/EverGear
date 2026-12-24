@@ -1,4 +1,4 @@
-EverGear 1.3
+EverGear 1.5
 Game Gear games on a Mega Drive or Genesis, for the Mega EverDrive Pro.
 https://github.com/MisterPezz82/EverGear
 
@@ -23,7 +23,7 @@ D-pad moves. B is button 1, C is button 2, Start is Start.
 While a game loads, press B for Turbo. It runs the Game Gear's processor
 faster, which helps games that slow down. Some may misbehave.
 Press C while it loads for more options: Left/Right game size,
-C cartridge type, A region, B Turbo, Start plays.
+C cartridge type, A region, Up bezel on or off, B Turbo, Start plays.
 
 REGION
 Auto follows your Mega Drive. Pick Japan or Overseas for games that change
@@ -31,8 +31,12 @@ their title or language.
 
 NEW SINCE 1.1
 1.2 added the region setting. 1.3 follows a colour that a game changes as the
-picture is drawn, such as the Power Strike II title sky. Both have been tested
-in simulation only so far. 1.1 is still at the address above if you need it.
+picture is drawn, such as the Power Strike II title sky. Both work on my console.
+Auto on a Japanese console has been tested in simulation only.
+1.5 follows whole sets of colours, as on Sonic Blast's title, and lets you turn
+the bezel off. The colours seemed right on my console in a test version, but
+1.5 itself has run in simulation only so far. 1.3 is still at the address above
+if you need it.
 
 TROUBLE?
 Garbled graphics in one game: press C while it loads and try another size.

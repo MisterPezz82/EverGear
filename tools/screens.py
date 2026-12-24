@@ -20,4 +20,7 @@ g=[tv(q).resize((645,486),Image.LANCZOS).quantize(256,kmeans=2,dither=0) for q i
 g[0].save(out/'loading.gif',save_all=True,append_images=g[1:],duration=[34]*(len(g)-1)+[700],loop=0)
 tv(fr[k+20]).save(out/'loading-turbo-off.png'); tv(fr[k+60]).save(out/'loading-turbo-on.png')
 for n,c in(('auto','options0'),('japan','options1'),('overseas','options2')): tv(Image.open(f'build/md-{c}-start.png').convert('RGB')).save(out/f'options-{n}.png')   # from sim/test_host.py options
+tv(Image.open('build/md-nobezel-start.png').convert('RGB')).save(out/'options-bezel-off.png')
+s=Image.open(out/'sonic.png').convert('RGB'); x,y=1289/282,972/243; b=tuple(round(v) for v in(61*x,47*y,221*x,191*y))
+q=Image.new('RGB',s.size); q.paste(s.crop(b),b[:2]); q.save(out/'sonic-bezel-off.png')
 print(k,len(fr),len(g))
